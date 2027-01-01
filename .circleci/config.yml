@@ -3,11 +3,15 @@ version: 2.1
 jobs:
   verify-and-package:
     docker:
-      - image: cimg/node:22.16
+      - image: cimg/node:22.24.0
     resource_class: small
     working_directory: ~/project
     steps:
       - checkout
+
+      - run:
+          name: Verify Node.js runtime
+          command: node --version && npm --version
 
       - restore_cache:
           keys:
