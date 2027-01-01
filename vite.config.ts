@@ -20,6 +20,8 @@ if (!synapseSdkVersion) throw new Error('Synapse SDK version is missing from pac
 // More info at: https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: { proxy: { '/api': { target: 'http://localhost:10000', changeOrigin: true } } },
+  preview: { proxy: { '/api': { target: 'http://localhost:10000', changeOrigin: true } } },
   define: {
     __SYNAPSE_SDK_VERSION__: JSON.stringify(synapseSdkVersion),
     'process.env': {
