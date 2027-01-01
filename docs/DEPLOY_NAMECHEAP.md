@@ -31,11 +31,11 @@ In cPanel, open **Setup Node.js App → Create Application** and use:
 |---|---|
 | Node.js version | 22.x (or another supported version 22+) |
 | Application mode | Production |
-| Application root | `vydria.store` |
+| Application root | `vydria-app` |
 | Application URL | `vydria.store` at the root path |
 | Application startup file | `app.js` |
 
-The existing addon-domain directory is `/home/CPANEL_USER/vydria.store`. Use the directory name relative to your cPanel home directory if cPanel asks for a relative Application root. Keep the application root out of `public_html`; this domain already has its own document-root directory.
+Create the application root as `vydria-app` directly under your cPanel home directory (for example, `/home/CPANEL_USER/vydria-app`). Keep it separate from the domain document root (`/home/CPANEL_USER/vydria.store`) and from `public_html`; the cPanel application URL maps the domain to the Node.js process. If cPanel asks for a relative Application root, enter `vydria-app`.
 
 If **Setup Node.js App** is not present in your cPanel, stop here and ask Namecheap support to confirm that Node.js applications are enabled for this hosting plan. Do not substitute a static-only upload: it would leave the CA API unavailable.
 
