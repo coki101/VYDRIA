@@ -45,7 +45,7 @@ For the API, use a separate terminal:
 ADMIN_API_KEY=local-dev-key DATA_DIR=./.data SOLANA_CLUSTER=devnet SOLANA_RPC_URL=https://api.devnet.solana.com npm start
 ```
 
-Vite serves the frontend on port 5173. The Node API server serves `dist/` on port 10000 by default; for local full-stack testing, set Vite's `/api` proxy or use the Render service after build. Never use a real admin key locally in a shared environment.
+Vite serves the frontend on port 5173 and proxies `/api` to the Node API on port 10000. Open `http://localhost:5173/admin.html` for local CA management. Never use a real admin key locally in a shared environment.
 
 ## Build and checks
 
