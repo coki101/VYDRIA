@@ -3,7 +3,7 @@ services:
     name: vydria
     runtime: node
     plan: starter
-    branch: staging
+    branch: feat/vydria-solana-render-foundation
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
