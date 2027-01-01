@@ -25,10 +25,10 @@ CircleCI documents this as a one-time authorization step.
 
 ## What the pipeline does
 
-The `verify-and-package` job runs in a small Node.js 22 Docker container:
+The `verify-and-package` job runs in a small Node.js 22.24.0 Docker container:
 
 1. Checks out the selected commit.
-2. Restores npm cache and runs `npm ci`.
+2. Prints the Node/npm versions, restores npm cache and runs `npm ci`.
 3. Installs Chromium for the browser tests.
 4. Runs TypeScript, lint and Vitest checks.
 5. Runs `npm run test:api`.
