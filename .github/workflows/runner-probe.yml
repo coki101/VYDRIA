@@ -1,0 +1,20 @@
+name: Runner availability probe
+
+on:
+  push:
+    branches:
+      - feat/vydria-solana-render-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm hosted runner
+        run: |
+          echo "GitHub-hosted runner acquired successfully."
+          node --version || true
