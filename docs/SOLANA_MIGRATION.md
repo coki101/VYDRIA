@@ -4,20 +4,27 @@
 
 Replace the inherited EVM/Filecoin runtime with a Solana wallet and a Solana-native storage provider while keeping the existing file-manager UX wherever the underlying semantics remain equivalent.
 
-## Provider decision
+## Storage provider assessment (1 January 2027)
 
-**Target: Tapedrive/Tapenet, initially on Devnet.**
+There is no verified, production-ready provider in this review that gives VYDRIA every Filecoin Drive capability with the same semantics.
 
-Tapedrive uses Solana as its control plane: Solana tracks participating nodes, storage placement and shared state; Tapedrive nodes store the data. Its documented product model includes encrypted objects, independent storage nodes, storage reservation, HTTP/S3 gateways, and revocable sharing.
+| Provider | Current fit | Important limitation |
+|---|---|---|
+| Tapedrive / Tapenet | Closest to mutable object storage, Solana control plane, storage nodes and share grants | Early access / pre-mainnet onboarding; uploads rely on an authorized gateway/operator. Not ready to be represented as a public production backend. |
+| Irys | Mainnet data storage paid with SOL, with 30-day, 1-year and permanent retention after the Cascade upgrade | Time-based retention is not immediate object deletion. The legacy browser SDK packages must be validated against the current Gateway/Cascade API before production use. |
+| shdwDrive | Historically offered upload, list and delete flows | Public project status lists the service as inactive; not selected. |
 
-The trade-off is availability: Tapedrive is currently early access and its quickstart targets Solana Devnet. Devnet requires SOL for transaction fees/account rent and TAPE for storage capacity. Do not present this as a production mainnet integration until the provider confirms mainnet availability and the end-to-end flows have passed tests.
+Sources:
+- [Tapedrive repository and early-access notice](https://github.com/spool-labs/tape)
+- [Irys JS SDK](https://github.com/Irys-xyz/js-sdk)
+- [Cascade on Irys Mainnet](https://teapaw.org/irys_xyz/article/2084463872174379098)
+- [Irys Gateway roadmap update (16 October 2026)](https://teapawt.net/irys_xyz/article/2111126160805437459)
+- [shdwDrive status review](https://solanacompass.com/projects/shdwdrive)
+- [shdwDrive SDK documentation](https://docs.shdwdrive.com/guide/start-building)
 
-References:
-- [Tapedrive overview](https://docs.tape.network/)
-- [Tapedrive quickstart](https://docs.tape.network/quickstart)
-- [Tapedrive networks](https://docs.tape.network/concepts/networks)
-- [Tapedrive privacy and sharing](https://docs.tape.network/guides/privacy-and-sharing)
-- [Tapedrive Rust SDK](https://docs.tape.network/reference/rust-sdk)
+**Decision:** keep the provider boundary explicit. Run a Tapedrive Devnet proof-of-concept for mutable file operations; run an Irys Mainnet-compatible SDK proof for time-bounded and archival objects. Do not select one as the production provider until the upload, download, listing, key recovery, expiry/deletion and sharing tests pass.
+
+Do not claim immediate deletion or revocable sharing on Irys just because an item can be hidden from the local file list. Irys records are retained according to the selected storage term. Tapedrive is the more promising mutable-storage path but is not yet a production Mainnet dependency.
 
 ## Wallet layer
 
@@ -28,7 +35,7 @@ Use the official Solana Kit integration rather than porting the old EVM connecto
 - `@solana/kit-plugin-wallet`
 - `@solana/react`
 
-The Solana React wallet hooks use Wallet Standard. The current Solana Kit wallet plugin requires React 19.3.1 or newer; upgrade React and React DOM together before adding the provider.
+The Solana React wallet hooks use Wallet Standard. The current Solana Kit wallet plugin requires React 19.3.1 or later; upgrade React and React DOM together before adding the provider.
 
 Reference: [Solana React hooks](https://solana.com/developers/docs/frontend/react-hooks).
 
@@ -46,7 +53,7 @@ Create one storage-provider interface and move UI components away from Filecoin-
 - `revokeShare(shareId)`
 - `getStorageStatus(objectId)`
 
-The Tapedrive Rust SDK and browser-compatible privacy crate must be evaluated for a browser build. If the chosen gateway requires server credentials, those credentials must live in a dedicated backend, never in Vite `VITE_*` variables or the browser bundle.
+A provider is not production-ready until all of these are implemented or the unsupported operations are explicitly removed from the UX. Wallet addresses must be authenticated with a signed, nonce-bound message on the server before authorizing any server-side action.
 
 ## Feature mapping and gaps
 
@@ -54,60 +61,55 @@ The Tapedrive Rust SDK and browser-compatible privacy crate must be evaluated fo
 |---|---|
 | EVM wallet connection | Solana Wallet Standard |
 | Synapse session permissions | Wallet-signed, least-privilege storage authorization |
-| Filecoin data sets | Tapedrive tapes/reservations |
-| Filecoin pieces/CIDs | Tapedrive object identifiers and receipts |
+| Filecoin data sets | Provider storage reservations / tapes |
+| Filecoin pieces/CIDs | Provider object identifiers and upload receipts |
 | Encrypted upload | Client-side encryption before object upload |
-| File/folder listing | Encrypted metadata index plus provider object listing |
+| File/folder listing | Authenticated metadata index plus provider object listing |
 | Download and preview | Gateway read followed by local decryption |
 | Share links | Provider share grants; verify expiry and revocation semantics |
-| Scheduled deletion | Provider deletion workflow; verify whether removal is immediate or queued |
+| Scheduled deletion | Provider deletion/retention workflow; do not replace with local-only hiding |
 | Replication count | Provider-reported redundancy/availability, not a fabricated copy count |
 
-Do not silently map Filecoin deletion to local-only hiding. The UI must report the provider's actual deletion state. Do not claim privacy for names or paths unless those metadata fields are encrypted before upload.
+## CA management backend
+
+The CA API is separate from the storage-provider adapter. It stores a public SPL mint address on the Render persistent disk, validates the address against the configured Solana RPC and only publishes accounts owned by the SPL Token or Token-2022 program that return token supply metadata.
+
+- Public: `GET /api/public-config`
+- Admin read: `GET /api/admin/config`
+- Admin write: `PUT /api/admin/token-ca`
+- Admin clear: `DELETE /api/admin/token-ca`
+
+All admin calls require a bearer `ADMIN_API_KEY`; the key is generated by Render and is not included in the frontend bundle.
 
 ## Implementation phases
 
 ### Phase 1 — wallet and network
 1. Add Solana Kit client and Wallet Standard connection.
-2. Default to Devnet; show the selected cluster in the UI.
-3. Add message-signature authentication without creating transactions for read-only access.
+2. Default to Devnet for the Tapedrive proof-of-concept; display the selected cluster.
+3. Add message-signature authentication with nonce verification.
 4. Test connect, reconnect, account change, disconnect and wallet rejection.
 
-### Phase 2 — storage adapter
+### Phase 2 — storage proof-of-concept
 1. Prove browser-compatible Tapedrive signing and object upload/download.
-2. Implement storage reservation and balance checks.
-3. Add encrypted metadata and per-object encryption.
-4. Implement list, upload, download, delete and recovery.
-5. Test large files, interrupted uploads, duplicate uploads and multiple tabs.
+2. Independently validate Irys current Gateway / Cascade compatibility and storage-term selection.
+3. Choose one supported storage path per retention mode.
+4. Add encrypted metadata and per-object encryption.
+5. Implement listing, download, deletion/expiry and interrupted-operation recovery.
 
 ### Phase 3 — sharing and operational UX
-1. Implement revocable share grants.
+1. Implement revocable share grants where the provider supports them.
 2. Verify revoke behavior and link expiry.
 3. Replace Filecoin-only labels, statuses and storage-budget calculations.
-4. Add integration tests against Devnet and a failure/recovery test suite.
+4. Add integration tests against the selected Solana storage network.
 
 ### Phase 4 — production readiness
-1. Confirm Tapedrive mainnet availability and economics.
-2. Re-run security review for encryption, key storage, metadata leakage and share grants.
+1. Confirm provider Mainnet availability, terms and economics.
+2. Review encryption, metadata leakage, key storage and share-grant security.
 3. Run real end-to-end tests with production wallets and low-value test files.
-4. Only then enable mainnet and publish the Render production URL.
+4. Only then enable production uploads and publish the Render URL.
 
 ## Hosting boundary
 
-Render Static Site serves the Vite build only. It does not host Tapedrive storage nodes and does not provide an application API/database. Keep provider storage decentralised. Add a separate Render Web Service only if the adapter requires a server-side gateway/signing service; never put wallet seed phrases or long-lived private keys in that service.
+Render Web Service serves the Vite build and the small CA administration API. It does not host decentralized storage nodes. The current CA settings file is stored on a Render persistent disk; keep the service to one instance while using that disk. If VYDRIA later scales horizontally, move this config store to managed Postgres before scaling.
 
-## Gateway integration constraint
-
-Tapedrive's public Devnet gateway documents decoded `GET` routes for objects, but its S3 upload interface is exposed by a gateway that an operator runs (or a dedicated operator provides). S3 writes require SigV4 credentials and an authorized tape delegate. Therefore, a browser app cannot simply send uploads to the public read gateway.
-
-Before choosing the browser upload path, prove one of these approaches end to end:
-
-1. A wallet-signing browser SDK that writes directly to Tapedrive without exposing a long-lived key.
-2. A dedicated gateway service with short-lived, scoped credentials and a safe delegate authorization model.
-
-Do not place S3 access keys, wallet seeds, tape cassettes or encryption keys in `VITE_*` environment variables. A server-side gateway must not receive the user's plaintext or private encryption material.
-
-Gateway references:
-- [Gateway HTTP API](https://docs.tape.network/reference/gateway-api) — documents public reads and private read proofs.
-- [S3 Compatibility](https://docs.tape.network/guides/s3-compatibility) — documents operator-run gateways, SigV4, delegates, uploads and deletes.
-- [Networks](https://docs.tape.network/concepts/networks) — confirms Devnet/Edgenet and that mainnet is in preparation.
+Never place wallet seed phrases, private keys, provider S3 credentials or encryption secrets in Vite `VITE_*` variables.
