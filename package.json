@@ -17,7 +17,8 @@
     "test:ui": "vitest --ui",
     "test:drive": "node scripts/test-drive-browser.mjs",
     "test:drive:theme": "node scripts/test-drive-theme.mjs",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "test:api": "node server/smoke-test.mjs"
   },
   "dependencies": {
     "@filoz/keysmith": "^0.2.0",
