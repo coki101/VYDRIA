@@ -95,3 +95,19 @@ Do not silently map Filecoin deletion to local-only hiding. The UI must report t
 ## Hosting boundary
 
 Render Static Site serves the Vite build only. It does not host Tapedrive storage nodes and does not provide an application API/database. Keep provider storage decentralised. Add a separate Render Web Service only if the adapter requires a server-side gateway/signing service; never put wallet seed phrases or long-lived private keys in that service.
+
+## Gateway integration constraint
+
+Tapedrive's public Devnet gateway documents decoded `GET` routes for objects, but its S3 upload interface is exposed by a gateway that an operator runs (or a dedicated operator provides). S3 writes require SigV4 credentials and an authorized tape delegate. Therefore, a browser app cannot simply send uploads to the public read gateway.
+
+Before choosing the browser upload path, prove one of these approaches end to end:
+
+1. A wallet-signing browser SDK that writes directly to Tapedrive without exposing a long-lived key.
+2. A dedicated gateway service with short-lived, scoped credentials and a safe delegate authorization model.
+
+Do not place S3 access keys, wallet seeds, tape cassettes or encryption keys in `VITE_*` environment variables. A server-side gateway must not receive the user's plaintext or private encryption material.
+
+Gateway references:
+- [Gateway HTTP API](https://docs.tape.network/reference/gateway-api) — documents public reads and private read proofs.
+- [S3 Compatibility](https://docs.tape.network/guides/s3-compatibility) — documents operator-run gateways, SigV4, delegates, uploads and deletes.
+- [Networks](https://docs.tape.network/concepts/networks) — confirms Devnet/Edgenet and that mainnet is in preparation.
