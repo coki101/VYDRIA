@@ -139,7 +139,7 @@ async function verifyMint(mintAddress) {
   // getTokenSupply is the authoritative mint check; it rejects token accounts and non-mints.
   const supplyResult = await rpc('getTokenSupply', [mintAddress, { commitment: 'finalized' }])
   const value = supplyResult?.value
-  if (!value || !Number.isInteger(value.decimals) || value.decimals < 0 || value.decimals > 18) {
+  if (!value || !Number.isInteger(value.decimals) || value.decimals < 0 || value.decimals > 255) {
     const error = new Error('Solana did not return valid SPL mint metadata.')
     error.status = 400
     throw error
