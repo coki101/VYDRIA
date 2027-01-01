@@ -28,7 +28,7 @@ await writeFile(
     type: 'module',
     engines: { node: '>=22' },
     scripts: { start: 'node app.js' },
-  }, null, 2)}\\n`
+  }, null, 2)}\n`
 )
 
 console.log(`Namecheap package ready: ${output}`)
