@@ -3,11 +3,13 @@ services:
     name: vydria
     runtime: node
     plan: starter
+    region: frankfurt
     branch: feat/vydria-solana-render-foundation
+    numInstances: 1
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
-    autoDeploy: true
+    autoDeployTrigger: commit
     disk:
       name: vydria-config
       mountPath: /var/data
