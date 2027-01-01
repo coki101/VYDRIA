@@ -20,7 +20,7 @@ Before a change is merged into `staging`, the GitHub Actions workflow must pass:
 4. Node API smoke tests with a mocked Solana RPC.
 5. Production Vite build and Namecheap package creation.
 
-The CI artifact is named `vydria-namecheap-<commit-sha>`. It contains the deployable files under the application root. The current repository Actions run has not yet been validated successfully; do not treat an artifact as deployable until the workflow finishes green.
+The CI artifact is named `vydria-namecheap-<commit-sha>`. It contains the deployable files under the application root. Do not treat an artifact as deployable until the latest workflow finishes green.
 
 ## Deploy to Namecheap
 
