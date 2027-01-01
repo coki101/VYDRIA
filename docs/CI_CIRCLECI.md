@@ -38,6 +38,23 @@ The `verify-and-package` job runs in a small Node.js 22.24.0 Docker container:
 No deployment wallet, private key, `ADMIN_API_KEY`, or other production secret is
 required for this pipeline.
 
+## If `npm ci` reports a lockfile mismatch
+
+Regenerate and commit the lockfile locally using the same Node.js version as CI:
+
+```bash
+nvm install 22.24.0
+nvm use 22.24.0
+npm install --package-lock-only
+npm ci
+git add package-lock.json
+git commit -m "fix: synchronize npm lockfile"
+git push
+```
+
+Do not replace `npm ci` with `npm install` in the CI pipeline. The lockfile
+must be updated and committed so CI remains reproducible.
+
 ## Get the Namecheap package
 
 After a successful green build:
