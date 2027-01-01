@@ -5,11 +5,15 @@ import { timingSafeEqual, randomUUID } from 'node:crypto'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = resolve(fileURLToPath(new URL('../dist/', import.meta.url)))
-const DATA_DIR = resolve(process.env.DATA_DIR || '/var/data')
+const APP_ROOT = resolve(fileURLToPath(new URL('../', import.meta.url)))
+const ROOT = join(APP_ROOT, 'dist')
+const DATA_DIR = resolve(process.env.DATA_DIR || join(APP_ROOT, '.data'))
 const CONFIG_FILE = join(DATA_DIR, 'public-config.json')
 const PORT = Number(process.env.PORT || 10000)
-const CLUSTER = process.env.SOLANA_CLUSTER === 'devnet' ? 'devnet' : 'mainnet-beta'
+const CLUSTER = process.env.SOLANA_CLUSTER || 'devnet'
+if (!['devnet', 'mainnet-beta'].includes(CLUSTER)) {
+  throw new Error('SOLANA_CLUSTER must be devnet or mainnet-beta.')
+}
 const RPC_URL = process.env.SOLANA_RPC_URL || (
   CLUSTER === 'devnet'
     ? 'https://api.devnet.solana.com'
@@ -77,7 +81,7 @@ async function readConfig() {
 }
 
 async function writeConfig(config) {
-  await mkdir(DATA_DIR, { recursive: true })
+  await mkdir(DATA_DIR, { recursive: true, mode: 0o700 })
   const tempFile = `${CONFIG_FILE}.${randomUUID()}.tmp`
   await writeFile(tempFile, JSON.stringify(config, null, 2), { mode: 0o600 })
   await rename(tempFile, CONFIG_FILE)

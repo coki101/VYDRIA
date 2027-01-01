@@ -36,3 +36,6 @@ storybook-static
 
 # Local VYDRIA API persistence
 .data/
+
+# Generated Namecheap deployment package
+release/

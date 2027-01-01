@@ -18,7 +18,8 @@
     "test:drive": "node scripts/test-drive-browser.mjs",
     "test:drive:theme": "node scripts/test-drive-theme.mjs",
     "start": "node server/index.mjs",
-    "test:api": "node server/smoke-test.mjs"
+    "test:api": "node server/smoke-test.mjs",
+    "package:namecheap": "npm run build && node scripts/package-namecheap.mjs"
   },
   "dependencies": {
     "@filoz/keysmith": "^0.2.0",

@@ -4,21 +4,21 @@ VYDRIA is a private file workspace being migrated to Solana-native decentralized
 
 ## Project status
 
-**Brand and Render web/API foundation are in place. The complete storage migration is still in progress.**
+**Brand and Node.js web/API foundation are in place. The complete Solana storage migration is still in progress.**
 
 The inherited dashboard previously depended on EVM/Filecoin. It must not be used as a production Solana file manager until the Solana wallet and storage provider have been implemented and verified. Workspace entry remains disabled while that migration is incomplete.
 
 ## CA management backend
 
-VYDRIA includes a Node API served by the same Render Web Service as the frontend.
+VYDRIA includes a Node API served by the same Namecheap cPanel Node.js application as the frontend.
 
 - `GET /api/public-config` — public token configuration used by the homepage.
-- `GET /api/health` — Render health check.
+- `GET /api/health` — Node.js application health check.
 - `GET /api/admin/config` — current config; requires `Authorization: Bearer ADMIN_API_KEY`.
 - `PUT /api/admin/token-ca` — verify and publish an SPL Token / Token-2022 mint.
 - `DELETE /api/admin/token-ca` — remove the public CA.
 
-Open `/admin` after deployment. Copy the generated `ADMIN_API_KEY` from the Render service's Environment page and enter it in the admin form. The key stays in page memory and is not saved by the browser. The backend verifies the address against the configured Solana RPC and only accepts a real SPL Token mint. The published address is persisted on the Render disk and shown on the homepage with a Solscan link.
+Open `/admin` after deployment. Copy the `ADMIN_API_KEY` from the cPanel Node.js application's Environment variables and enter it in the admin form. The key stays in page memory and is not saved by the browser. The backend verifies the address against the configured Solana RPC and only accepts a real SPL Token mint. The published address is persisted in the private `DATA_DIR` and shown on the homepage with a Solscan link.
 
 **The CA is not hardcoded.** Until a mint address is entered through `/admin`, the homepage shows “Not published”.
 
@@ -57,18 +57,22 @@ npm run test:api
 npm run build
 ```
 
-## Deploy on Render
+## Deploy on Namecheap
 
-The repository includes a Render Blueprint that creates one Node Web Service:
-- Build: `npm ci && npm run build`
-- Start: `npm start`
-- Static frontend: `dist/`
-- Persistent disk: `/var/data` (stores the published CA)
-- Health check: `/api/health`
+VYDRIA uses a Node.js service for the CA API and static frontend, so it must run through **cPanel → Setup Node.js App** rather than a static-only `public_html` upload.
 
-The Blueprint generates `ADMIN_API_KEY`. Retrieve it from the Render Dashboard environment settings and use it at `/admin`. The Starter plan is configured because the service needs a persistent disk; the Render free web service does not provide persistent disk storage.
+Build a minimal production bundle:
 
-Connect the repository to Render and create a Blueprint from `render.yaml`. Render deploys directly from Git; no GitHub Actions workflow is required.
+```sh
+npm ci
+npm run package:namecheap
+```
+
+Upload the contents of `release/namecheap/` to the cPanel application root. The bundle contains the built site, the API server and a minimal Node.js manifest; it excludes development dependencies and the inherited storage SDKs. Set the application startup file to `app.js`, configure the server environment variables in cPanel, run NPM Install and restart the app.
+
+See the [Namecheap deployment guide](docs/DEPLOY_NAMECHEAP.md) for the exact application settings, persistent config directory, admin key and health checks.
+
+The Node.js process serves both the site and `/api/*` from the same origin. Do not deploy only `dist/`; that would remove the admin API. Keep the CA data directory outside the web build directory and do not place secrets in Vite `VITE_*` variables.
 
 ## Migration plan
 
