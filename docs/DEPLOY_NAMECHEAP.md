@@ -1,5 +1,7 @@
 # Deploy VYDRIA on Namecheap cPanel
 
+Before building the hosting package, connect the repository to CircleCI using [the CircleCI setup guide](./CI_CIRCLECI.md). A green CircleCI run publishes the Namecheap package as a build artifact.
+
 VYDRIA uses a small Node.js HTTP server for the CA administration API and serves the Vite build from the same origin. Do not deploy only the `dist/` folder: `/api/*` and `/admin` need the Node.js server.
 
 Namecheap documents Node.js applications on Shared Hosting through **cPanel → Setup Node.js App**:
