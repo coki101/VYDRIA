@@ -31,7 +31,7 @@ export function Landing() {
         onLoad={syncTheme}
         ref={frame}
         src="/drive-field.html"
-        title="Filecoin Drive — interactive storage explorer"
+        title="VYDRIA — interactive storage explorer"
       />
       <Dialog.Root onOpenChange={setOpen} open={open && !wallet.busy}>
         <Dialog.Portal>

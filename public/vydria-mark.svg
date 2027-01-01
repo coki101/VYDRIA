@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">VYDRIA</title>
+  <defs>
+    <linearGradient id="vydria" x1="10" y1="8" x2="53" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff8a70"/>
+      <stop offset="1" stop-color="#a77aff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="#141820"/>
+  <path d="M11 16h10l11 30 11-30h10L36 51H28L11 16Z" fill="url(#vydria)"/>
+</svg>

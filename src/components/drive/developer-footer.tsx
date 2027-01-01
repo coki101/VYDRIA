@@ -2,9 +2,9 @@ import { ArrowUpRight } from 'lucide-react'
 
 const linkClass = 'text-foreground underline decoration-border underline-offset-4 hover:text-accent'
 
-const feedbackUrl = `https://github.com/filecoin-project/filecoin-pin-website/issues/new?${new URLSearchParams({
-  title: '[Drive feedback] ',
-  body: '### What happened?\n\n\n### What did you expect?\n\n\n### Screenshot (optional)\n\n',
+const feedbackUrl = `https://github.com/coki101/VYDRIA/issues/new?${new URLSearchParams({
+  title: '[VYDRIA feedback] ',
+  body: '### What were you trying to do?\n\n\n### What happened?\n\n\n### Screenshot (optional)\n\n',
 })}`
 
 export function DeveloperFooter() {
@@ -12,7 +12,7 @@ export function DeveloperFooter() {
     <footer className="flex flex-col gap-3 border-t border-border py-6 text-xs leading-6 text-muted sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="space-y-2">
         <p>
-          Drive’s uploads, session keys and payments are powered by{' '}
+          VYDRIA’s uploads, session keys and payments are powered by{' '}
           <a
             className={linkClass}
             href="https://docs.filecoin.cloud/developer-guides/synapse/"
@@ -35,11 +35,11 @@ export function DeveloperFooter() {
         <p>
           <a
             className={linkClass}
-            href="https://github.com/filecoin-project/filecoin-pin-website"
+            href="https://github.com/coki101/VYDRIA"
             rel="noopener noreferrer"
             target="_blank"
           >
-            Fork the repo
+            View VYDRIA source code
           </a>
           , or{' '}
           <a
@@ -50,7 +50,7 @@ export function DeveloperFooter() {
           >
             start with the SDK
           </a>{' '}
-          and build something better.
+          and the original Filecoin reference app.
         </p>
       </div>
       <a

@@ -49,6 +49,7 @@ describe('landing wallet chooser', () => {
   it('syncs theme changes to the iframe and accepts its theme toggle', () => {
     const view = render(<Landing />)
     const iframe = view.container.querySelector('iframe')
+    expect(iframe?.getAttribute('title')).toBe('VYDRIA — interactive storage explorer')
     if (!iframe?.contentWindow) throw new Error('Missing landing iframe')
     const postMessage = vi.spyOn(iframe.contentWindow, 'postMessage')
     fireEvent.load(iframe)

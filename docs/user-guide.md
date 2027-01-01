@@ -1,12 +1,12 @@
-# User guide
+# VYDRIA user guide
 
-Filecoin Drive connects your wallet to browser-based file storage. See the [README](../README.md) for local setup and the [architecture notes](architecture.md) for implementation details.
+VYDRIA connects your wallet to browser-based file storage on Filecoin. See the [README](../README.md) for local setup and the [architecture notes](architecture.md) for implementation details.
 
 ## Connect a wallet
 
-Open **Drive** from the landing page, then choose **Connect wallet** or **WalletConnect**.
+Open **VYDRIA** from the landing page, then choose **Connect wallet** or **WalletConnect**.
 
-Drive defaults to **Filecoin Mainnet**. The current interface does not offer a network selector. Wallet sessions, datasets, files and folders remain scoped by chain ID and wallet address internally. No shared deployment wallet or private key is required.
+VYDRIA defaults to **Filecoin Mainnet**. The current interface does not offer a network selector. Wallet sessions, datasets, files and folders remain scoped by chain ID and wallet address internally. No shared deployment wallet or private key is required.
 
 Disconnecting a WalletConnect wallet also ends its remote connection session. Your wallet must support Filecoin Mainnet's EVM network and transaction requests.
 
@@ -34,30 +34,30 @@ Keep the tab open while uploads are running. **Stored** means at least one copy 
 
 ### Names and upload location
 
-Drive checks two values separately before starting an upload:
+VYDRIA checks two values separately before starting an upload:
 
 - **Upload name**: the name of the selected file, including its extension, or the name of the selected folder. Maximum: **96 UTF-8 bytes** for files, **95 UTF-8 bytes** for uploaded folders.
-- **Upload location**: the destination path entered in the upload panel, including `/` separators. Maximum: **96 UTF-8 bytes** after path normalization. Leave it empty to upload directly under **My Drive**.
+- **Upload location**: the destination path entered in the upload panel, including `/` separators. Maximum: **96 UTF-8 bytes** after path normalization. Leave it empty to upload directly under **My VYDRIA**.
 
-For example, upload the folder `photos` into **Upload location** `trips/2026`. Drive checks `photos` and `trips/2026` separately. The resulting location is `My Drive → trips → 2026 → photos`, but that combined path is not the value checked against either limit. A file such as `photos/day-1/beach.jpg` inside the selected folder is part of its contents; its child path is not subject to these two metadata limits.
+For example, upload the folder `photos` into **Upload location** `trips/2026`. VYDRIA checks `photos` and `trips/2026` separately. The resulting location is `My VYDRIA → trips → 2026 → photos`, but that combined path is not the value checked against either limit. A file such as `photos/day-1/beach.jpg` inside the selected folder is part of its contents; its child path is not subject to these two metadata limits.
 
-`trips/2026` organizes separate uploads in Drive. The uploaded `photos` folder is stored as one unit, with its internal files and folders preserved. See [Folders and search](#folders-and-search) for how these behave.
+`trips/2026` organizes separate uploads in VYDRIA. The uploaded `photos` folder is stored as one unit, with its internal files and folders preserved. See [Folders and search](#folders-and-search) for how these behave.
 
 UTF-8 bytes are not the same as characters: English letters and digits normally take one byte each, while a Chinese character commonly takes three. Rename the selected file or folder, or shorten **Upload location**, if its value is too long. Private upload contents are encrypted in the browser before storage. Names, upload paths, sizes, content identifiers and storage metadata remain public. Unencrypted uploads are marked **Public**.
 
 ## Folders and search
 
-The folder sidebar shows **My Drive** as the root, with nested paths derived from visible files. Choose a folder path in the upload panel; deleting all files under a path removes that path from the tree.
+The folder sidebar shows **My VYDRIA** as the root, with nested paths derived from visible files. Choose a folder path in the upload panel; deleting all files under a path removes that path from the tree.
 
-Choose **Folder** in the upload panel to store an entire folder as one upload, using the selected privacy setting. Nested paths are preserved. Drive treats the upload as a single item: open its details, download it as a ZIP, or use Preview and Share to open the external viewer. Its contents are not browsed within Drive. The browser picker omits empty folders; selected content and the packed CAR must each fit the 200 MB browser limit. ZIP downloads are limited to 200 MB of extracted content and 10,000 entries, counting files and directories, including the root.
+Choose **Folder** in the upload panel to store an entire folder as one upload, using the selected privacy setting. Nested paths are preserved. VYDRIA treats the upload as a single item: open its details, download it as a ZIP, or use Preview and Share to open the external viewer. Its contents are not browsed within VYDRIA. The browser picker omits empty folders; selected content and the packed CAR must each fit the 200 MB browser limit. ZIP downloads are limited to 200 MB of extracted content and 10,000 entries, counting files and directories, including the root.
 
-An organizing folder groups independent uploads through their Upload location. It remains navigable in Drive. An uploaded folder is an immutable storage unit; its files cannot be added, renamed or deleted individually. Delete the whole uploaded folder from its details to remove its storage copies. Known name collisions are rejected before upload.
+An organizing folder groups independent uploads through their Upload location. It remains navigable in VYDRIA. An uploaded folder is an immutable storage unit; its files cannot be added, renamed or deleted individually. Delete the whole uploaded folder from its details to remove its storage copies. Known name collisions are rejected before upload.
 
 **Search file list** matches names and paths in the wallet’s file records. It does not search inside uploaded folders. Opening Upload from an organizing folder pre-fills its current path.
 
 ## Downloads, previews and sharing
 
-Use **Download** to retrieve the original file from a recorded storage provider. Encrypted uploads are decrypted in your browser using the saved encryption credentials. If those credentials are unavailable or cannot open the upload, Drive asks the owner wallet to sign to unlock it. Cancelling the signature cancels access without changing the stored file.
+Use **Download** to retrieve the original file from a recorded storage provider. Encrypted uploads are decrypted in your browser using the saved encryption credentials. If those credentials are unavailable or cannot open the upload, VYDRIA asks the owner wallet to sign to unlock it. Cancelling the signature cancels access without changing the stored file.
 
 For encrypted uploads, **Preview** prepares a link, then **Open preview** opens the external viewer. Preview and Share links contain access credentials for the entire upload, including every file in an uploaded folder. Anyone with the link can read that upload permanently. These links cannot be revoked; disconnecting or revoking a browser session does not retract access already obtained.
 
@@ -67,7 +67,7 @@ Original-file downloads can run alongside an upload. Additional downloads are qu
 
 **Share** prepares an encrypted viewer link and its QR code, using the same owner-wallet fallback when needed. It can create the link before public indexing finishes, but the viewer may not retrieve the upload until indexing completes. **Copy link** copies the link and shows confirmation only after copying succeeds. Public files and folders share inbrowser gateway links; public CARs share the provider’s Piece URL to preserve the original archive. CAR records do not offer an IPFS gateway export.
 
-Imported CAR archives appear as one record and download as the original archive. Drive does not expand their internal directories or offer a gateway preview.
+Imported CAR archives appear as one record and download as the original archive. VYDRIA does not expand their internal directories or offer a gateway preview.
 
 ## Delete stored files or clear failed records
 
@@ -75,7 +75,7 @@ Select stored files and choose **Delete stored files (N)** to review the affecte
 
 Select eligible failed or interrupted uploads and choose **Remove failed records (N)** to remove only their local records. This does not delete stored content or cancel transactions. Records with pending transaction receipts or confirmed copies are protected. With a mixed selection, each action handles only its own category.
 
-Larger deletions may require **Continue deletion** after the provider’s removal queue has space. Records disappear from the normal list once removal has been scheduled for every copy. Running deletion tasks show **Deleting**. After the local task stops, unresolved submitted removals show **Deletion pending** when every unfinished copy has a pending checkpoint and no remaining batch; otherwise, unfinished deletion work shows **Deletion incomplete**. Drive checks saved deletion receipts automatically but does not submit remaining removals after reload. Keep the browser tab open while deletion is running; closing file details does not stop it.
+Larger deletions may require **Continue deletion** after the provider’s removal queue has space. Records disappear from the normal list once removal has been scheduled for every copy. Running deletion tasks show **Deleting**. After the local task stops, unresolved submitted removals show **Deletion pending** when every unfinished copy has a pending checkpoint and no remaining batch; otherwise, unfinished deletion work shows **Deletion incomplete**. VYDRIA checks saved deletion receipts automatically but does not submit remaining removals after reload. Keep the browser tab open while deletion is running; closing file details does not stop it.
 
 Deletion is scheduled for provider processing, rather than immediate erasure. IPFS caches may retain content. Piece removal does not terminate the whole dataset or immediately end every storage charge.
 
@@ -85,11 +85,11 @@ Upload transaction links are shown only for the dataset whose hash is recorded. 
 
 ## Refresh and recover
 
-Connect the same wallet on another browser to discover indexed Drive files. Recent uploads may take time to appear; reload the page to fetch the latest list. If loading fails, use **Retry**. Older datasets without Drive metadata may only remain available in the browser that cached them.
+Connect the same wallet on another browser to discover indexed VYDRIA files. Recent uploads may take time to appear; reload the page to fetch the latest list. If loading fails, use **Retry**. Older datasets without VYDRIA metadata may only remain available in the browser that cached them.
 
 If saving fails, keep the page open, free browser storage and use **Retry saving**. Clearing site data loses unindexed checkpoints and local-only metadata.
 
-After reload, Drive checks saved provider operations without uploading files again. **Check status** can refresh existing confirmations, but cannot resume unfinished transfers or submission steps. You may need to select the original file again. A timeout alone does not establish that an upload or wallet transaction failed.
+After reload, VYDRIA checks saved provider operations without uploading files again. **Check status** can refresh existing confirmations, but cannot resume unfinished transfers or submission steps. You may need to select the original file again. A timeout alone does not establish that an upload or wallet transaction failed.
 
 Wallet setup transactions that time out remain pending to prevent duplicate submissions. Use **Refresh status** to check again. If IPFS indexing takes longer than usual, the stored file remains downloadable. Checks continue every 30 minutes after the first five attempts while the page is visible; **Check now** resets the cooldown. Indexing is not a guarantee of gateway availability or replica health.
 
@@ -117,6 +117,6 @@ Encrypted file sizes recovered from storage include encryption overhead. A quest
 
 ### Uploaded folder markers
 
-New folder uploads carry a trailing `/` in their public metadata label. Drive uses it to display the folder type without downloading or decrypting the content; displayed names omit the marker. For encrypted folders, Preview and Share open the external viewer and grant access to the whole upload. Public folders use the inbrowser gateway.
+New folder uploads carry a trailing `/` in their public metadata label. VYDRIA uses it to display the folder type without downloading or decrypting the content; displayed names omit the marker. For encrypted folders, Preview and Share open the external viewer and grant access to the whole upload. Public folders use the inbrowser gateway.
 
-Older encrypted uploads may have no marker and appear as ordinary items. Drive does not download them to guess their type. Use Preview or Share to open their contents in the external viewer.
+Older encrypted uploads may have no marker and appear as ordinary items. VYDRIA does not download them to guess their type. Use Preview or Share to open their contents in the external viewer.
