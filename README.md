@@ -53,6 +53,7 @@ Vite serves the frontend on port 5173 and proxies `/api` to the Node API on port
 npm run typecheck
 npm run lint
 npm run test
+npm run test:api
 npm run build
 ```
 
