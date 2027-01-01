@@ -11,13 +11,15 @@ There is no verified, production-ready provider in this review that gives VYDRIA
 | Provider | Current fit | Important limitation |
 |---|---|---|
 | Tapedrive / Tapenet | Closest to mutable object storage, Solana control plane, storage nodes and share grants | Early access / pre-mainnet onboarding; uploads rely on an authorized gateway/operator. Not ready to be represented as a public production backend. |
-| Irys | Mainnet data storage paid with SOL, with 30-day, 1-year and permanent retention after the Cascade upgrade | Time-based retention is not immediate object deletion. The legacy browser SDK packages must be validated against the current Gateway/Cascade API before production use. |
+| Irys | Cascade mainnet retention terms (30 days, 1 year, permanent) and a published Solana browser SDK | Retention terms exist, but the latest official Gateway update found (16 October 2026) still described Gateway as running on Devnet; an independent review with evidence through 29 December 2026 also found no confirmed Gateway mainnet deployment. Do not assume the current browser SDK is compatible with the new Gateway until a live upload/retrieval proof passes. |
 | shdwDrive | Historically offered upload, list and delete flows | Public project status lists the service as inactive; not selected. |
 
 Sources:
 - [Tapedrive repository and early-access notice](https://github.com/spool-labs/tape)
 - [Irys JS SDK](https://github.com/Irys-xyz/js-sdk)
-- [Cascade on Irys Mainnet](https://teapaw.org/irys_xyz/article/2084463872174379098)
+- [Cascade on Irys Mainnet](https://teapaw.org/irys_xyz/article/2084463872174379098) (retention terms)
+- [Irys Gateway status, 16 October 2026](https://teapawt.net/irys_xyz/article/2111126160805437459) (Gateway still on Devnet in the published update)
+- [Independent Irys review, evidence through 29 December 2026](https://protocoldossier.com/projects/irys/) (no confirmed Gateway mainnet deployment in the reviewed evidence)
 - [Irys Gateway roadmap update (16 October 2026)](https://teapawt.net/irys_xyz/article/2111126160805437459)
 - [shdwDrive status review](https://solanacompass.com/projects/shdwdrive)
 - [shdwDrive SDK documentation](https://docs.shdwdrive.com/guide/start-building)
