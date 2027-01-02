@@ -22,13 +22,17 @@ await cp(join(projectRoot, 'server', 'index.mjs'), join(output, 'server', 'index
 await writeFile(join(output, 'app.js'), "import './server/index.mjs'\n")
 await writeFile(
   join(output, 'package.json'),
-  `${JSON.stringify({
-    name: 'vydria-namecheap',
-    private: true,
-    type: 'module',
-    engines: { node: '>=22' },
-    scripts: { start: 'node app.js' },
-  }, null, 2)}\n`
+  `${JSON.stringify(
+    {
+      name: 'vydria-namecheap',
+      private: true,
+      type: 'module',
+      engines: { node: '>=22' },
+      scripts: { start: 'node app.js' },
+    },
+    null,
+    2
+  )}\n`
 )
 
 console.log(`Namecheap package ready: ${output}`)
