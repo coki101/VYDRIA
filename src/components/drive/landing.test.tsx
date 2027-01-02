@@ -18,11 +18,13 @@ describe('VYDRIA landing', () => {
     if (!iframe?.contentWindow) throw new Error('Missing landing iframe')
 
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', {
-        origin: location.origin,
-        source: iframe.contentWindow,
-        data: 'open-drive',
-      }))
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: location.origin,
+          source: iframe.contentWindow,
+          data: 'open-drive',
+        })
+      )
     })
 
     expect(view.container.querySelector('[role="dialog"]')).toBeNull()
@@ -31,11 +33,13 @@ describe('VYDRIA landing', () => {
   it('only accepts theme messages from its own iframe', () => {
     render(<Landing />)
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', {
-        origin: location.origin,
-        source: window,
-        data: 'toggle-theme',
-      }))
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: location.origin,
+          source: window,
+          data: 'toggle-theme',
+        })
+      )
     })
     expect(theme.toggleTheme).not.toHaveBeenCalled()
   })
@@ -54,11 +58,13 @@ describe('VYDRIA landing', () => {
     expect(postMessage).toHaveBeenLastCalledWith({ type: 'drive-theme', theme: 'dark' }, location.origin)
 
     act(() => {
-      window.dispatchEvent(new MessageEvent('message', {
-        origin: location.origin,
-        source: iframe.contentWindow,
-        data: 'toggle-theme',
-      }))
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: location.origin,
+          source: iframe.contentWindow,
+          data: 'toggle-theme',
+        })
+      )
     })
     expect(theme.toggleTheme).toHaveBeenCalledOnce()
   })
