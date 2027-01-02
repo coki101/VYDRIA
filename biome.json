@@ -52,7 +52,9 @@
     "lineEnding": "lf",
     "lineWidth": 120,
     "attributePosition": "auto",
-    "includes": ["**"]
+    "includes": [
+      "**"
+    ]
   },
   "assist": {
     "enabled": true,
@@ -70,7 +72,7 @@
       "test": "recommended"
     },
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "complexity": {
         "useSimpleNumberKeys": "off"
       },
@@ -91,7 +93,12 @@
         "useCollapsedElseIf": "error",
         "useFilenamingConvention": {
           "level": "error",
-          "options": { "requireAscii": true, "filenameCases": ["kebab-case"] }
+          "options": {
+            "requireAscii": true,
+            "filenameCases": [
+              "kebab-case"
+            ]
+          }
         },
         "useNodejsImportProtocol": "off",
         "useDefaultParameterLast": "warn"
@@ -117,6 +124,10 @@
       "quoteStyle": "single",
       "attributePosition": "auto"
     },
-    "globals": ["document", "navigator", "window"]
+    "globals": [
+      "document",
+      "navigator",
+      "window"
+    ]
   }
 }
