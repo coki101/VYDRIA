@@ -14,7 +14,7 @@ beforeEach(() => {
 it('waits for the provider explorer address before rendering its link', async () => {
   mocks.resolve.mockResolvedValue('https://pdp.filecoin.cloud/mainnet/providers/0x1234')
 
-  render(<ProviderLink providerId="4" network="mainnet" />)
+  render(<ProviderLink network="mainnet" providerId="4" />)
 
   const link = await screen.findByRole('link', { name: 'Provider' })
   expect(link.getAttribute('href')).toBe('https://pdp.filecoin.cloud/mainnet/providers/0x1234')
@@ -22,11 +22,11 @@ it('waits for the provider explorer address before rendering its link', async ()
 })
 
 it('shows a retry action after a failed lookup and resolves it after retry', async () => {
-  mocks.resolve.mockRejectedValueOnce(new Error('RPC unavailable')).mockResolvedValueOnce(
-    'https://pdp.filecoin.cloud/mainnet/providers/0x1234'
-  )
+  mocks.resolve
+    .mockRejectedValueOnce(new Error('RPC unavailable'))
+    .mockResolvedValueOnce('https://pdp.filecoin.cloud/mainnet/providers/0x1234')
 
-  render(<ProviderLink providerId="4" network="mainnet" />)
+  render(<ProviderLink network="mainnet" providerId="4" />)
 
   const retry = await screen.findByRole('button', { name: 'Provider · retry' })
   expect(retry.getAttribute('title')).toBe('Unable to load provider address. Click to retry.')
