@@ -7,12 +7,12 @@ export function DeveloperFooter() {
     <footer className="flex flex-col gap-3 border-t border-border py-6 text-xs leading-6 text-muted sm:flex-row sm:items-start sm:justify-between sm:gap-6">
       <div className="space-y-2">
         <p>
-          VYDRIA is being migrated to Solana-native storage. The inherited Filecoin storage adapter is not yet
-          enabled for production use.
+          VYDRIA is being migrated to Solana-native storage. The inherited Filecoin storage adapter is not yet enabled
+          for production use.
         </p>
         <p>
-          The target architecture uses Solana for wallet identity and storage coordination, with decentralized
-          storage nodes handling encrypted objects.
+          The target architecture uses Solana for wallet identity and storage coordination, with decentralized storage
+          nodes handling encrypted objects.
         </p>
       </div>
       <a
