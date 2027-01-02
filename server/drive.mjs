@@ -113,6 +113,7 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
     if (method === 'GET' && /^shared\/[a-f0-9]{64}$/.test(path)) {
       return binary(get('SELECT body FROM files WHERE share=? AND until>?', digest(path.slice(7)), now))
     }
+    if (method === 'GET' && path === 'marketplace') return handleSale({ path, method, json, query: url.searchParams })
     const session = digest((req.headers.authorization || '').replace(/^Bearer /, ''))
     const auth = get('SELECT owner FROM sessions WHERE id=? AND expires>?', session, now)
     check(auth, 401, 'Session expired. Sign in again.')

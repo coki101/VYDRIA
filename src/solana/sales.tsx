@@ -16,6 +16,9 @@ import {
 } from './drive.ts'
 
 type Offer = {
+  categories: string[]
+  listing?: { category: string; description: string; published: number | null }
+  marketplace?: boolean
   id: string
   title: string
   cents: number
@@ -113,6 +116,77 @@ export function Sell({ item, master, token }: { item: Item; master: CryptoKey; t
           </p>
           {s.allowed && <p className="break-all">Only {s.allowed}</p>}
           {s.ends && <p>Expires {new Date(s.ends).toLocaleString()}</p>}
+          {!s.allowed && !s.closed && (
+            <details className="rounded-xl border border-border p-3">
+              <summary className="cursor-pointer font-semibold text-accent">
+                {s.listing?.published ? 'Listed on Marketplace' : 'List on Marketplace'}
+              </summary>
+              <form
+                className="mt-4 space-y-3"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const form = new FormData(event.currentTarget)
+                  void run(async () => {
+                    await api('buy/' + s.id + '/listing', token, 'POST', {
+                      category: form.get('category'),
+                      description: form.get('description'),
+                      secret: s.url.split('#')[1],
+                    })
+                    setNote('Published on Marketplace.')
+                  })
+                }}
+              >
+                <p className={minor}>
+                  Your title, description, wallet, price and license will be public. VYDRIA will store the link secret
+                  encrypted for delivery to paying buyers. Only list work you can sell.
+                </p>
+                <label className="block">
+                  Category
+                  <select className={field} defaultValue={s.listing?.category || ''} name="category" required>
+                    <option value="">Select category</option>
+                    {s.categories?.map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  Product description
+                  <textarea
+                    className={field}
+                    defaultValue={s.listing?.description}
+                    maxLength={600}
+                    minLength={10}
+                    name="description"
+                    placeholder="What is included in this download?"
+                    required
+                    rows={3}
+                  />
+                </label>
+                <Button disabled={!s.available || busy} type="submit">
+                  {s.listing?.published ? 'Save listing' : 'Publish to Marketplace'}
+                </Button>
+              </form>
+              {!!s.listing?.published && (
+                <div className="mt-4 flex gap-4">
+                  <a className="underline" href="/marketplace" rel="noopener noreferrer" target="_blank">
+                    Browse Marketplace
+                  </a>
+                  <button
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await api('buy/' + s.id + '/listing', token, 'DELETE')
+                        setNote('Removed from search. Existing links still work. Close sales to stop purchases.')
+                      })
+                    }
+                    type="button"
+                  >
+                    Unlist
+                  </button>
+                </div>
+              )}
+            </details>
+          )}
           <input aria-label="Paid link" className={field} onFocus={(e) => e.target.select()} readOnly value={s.url} />
           <div className="flex gap-4 flex-wrap">
             <button
@@ -240,22 +314,23 @@ export function Checkout({ session }: { session: Session }) {
   const [offer, setOffer] = useState<Offer>()
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const product = new URLSearchParams(location.search).get('product')
   const secret = location.hash.slice(1)
   const { token, device, account, wallet } = session
   useEffect(() => {
     let active = true
     async function load() {
-      if (!/^[a-f0-9]{64}$/.test(secret)) throw new Error('Open the complete paid link from the seller.')
-      const id = await hashOf(bytes(secret, 'hex'))
+      if (!/^[a-f0-9]{64}$/.test(product ?? secret)) throw new Error('Open the complete paid link from the seller.')
+      const id = product ?? (await hashOf(bytes(secret, 'hex')))
       const data = await (await api('buy/' + id, token)).json()
-      if (data.id !== id) throw new Error('Offer mismatch.')
+      if (data.id !== id || (product && !data.marketplace)) throw new Error('Offer mismatch.')
       if (active) setOffer(data)
     }
     void load().catch((e) => setNote(message(e)))
     return () => {
       active = false
     }
-  }, [secret, token])
+  }, [secret, token, product])
   const box = 'mx-auto mt-10 max-w-xl ' + panel
   if (!offer)
     return (
@@ -335,14 +410,19 @@ export function Checkout({ session }: { session: Session }) {
     }
   }
   async function unlock() {
-    if (!device || (await hashOf(bytes(secret, 'hex'))) !== s.id) throw new Error('Reopen the original purchase link.')
-    const { envelope, hash } = await (await api(path + '/key', token, 'POST', { device: device.spki })).json()
+    if (!device || (product ?? (await hashOf(bytes(secret, 'hex')))) !== s.id)
+      throw new Error('Reopen the original purchase link.')
+    const { envelope, hash } = await (
+      await api(path + '/key', token, 'POST', { device: device.spki, marketplace: !!product })
+    ).json()
     const wrapped = await crypto.subtle.decrypt(
       { name: 'RSA-OAEP', label: new TextEncoder().encode(s.id) },
       device.privateKey,
       bytes(envelope)
     )
-    const file = await open(await fileKey(secret), new Uint8Array(wrapped))
+    const key = product ? Buffer.from(wrapped.slice(60)).toString('hex') : secret
+    if ((await hashOf(bytes(key, 'hex'))) !== s.id) throw new Error('Invalid delivery key.')
+    const file = await open(await fileKey(key), new Uint8Array(wrapped.slice(0, 60)))
     download(await retrieve(path + '/file', token, Buffer.from(file).toString('hex'), hash), s.title)
     setNote('File verified and decrypted on this device.')
   }

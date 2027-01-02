@@ -137,6 +137,9 @@ export default function Workspace() {
           <ArrowLeft size={17} />
           <img alt="" src="/vydria-mark.svg" width="32" /> VYDRIA
         </a>
+        <a className="text-sm font-semibold text-accent" href="/marketplace">
+          Marketplace
+        </a>
         <div className="flex items-center gap-3 text-sm">
           <button aria-label="Toggle theme" className={action} onClick={toggleTheme} type="button">
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -598,6 +601,7 @@ function Drive({ session }: { session: Session }) {
                         type="button"
                       >
                         <Tag size={18} />
+                        <span className="ml-1 text-xs">Sell</span>
                       </button>
                       <button
                         aria-label="Share"

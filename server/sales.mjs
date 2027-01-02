@@ -12,6 +12,16 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bs58, payment, treasury } from './transaction.mjs'
 
+const categories = [
+  'AI agents',
+  'Source code & apps',
+  '3D models & graphics',
+  'Research reports',
+  'Templates & tools',
+  'Trading strategies & indicators',
+  'Courses & content',
+  'Datasets & AI models',
+]
 const hex = /^[0-9a-f]{64}$/
 const hash = (b) => createHash('sha256').update(b).digest('hex')
 function requireThat(ok, status, message) {
@@ -69,9 +79,47 @@ CREATE TABLE IF NOT EXISTS orders(
  signature TEXT UNIQUE,paid INTEGER,UNIQUE(offer,buyer));
 CREATE INDEX IF NOT EXISTS orders_offer ON orders(offer);
 CREATE TABLE IF NOT EXISTS devices(session TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS listings(
+ offer TEXT PRIMARY KEY REFERENCES offers(id) ON DELETE CASCADE,
+ category TEXT NOT NULL,description TEXT NOT NULL, access TEXT NOT NULL,published INTEGER);
+CREATE INDEX IF NOT EXISTS by_publication ON listings(published DESC);
 PRAGMA foreign_keys=ON;
 `)
   const delivery = () => protect(dataDir, db)
+  const listing = (id) => get('SELECT category,description,published FROM listings WHERE offer=?', id)
+  function catalog(query) {
+    const sort = query.get('sort') || 'newest'
+    const category = query.get('category') || ''
+    const q = (query.get('q') || '').trim().toLowerCase()
+    const max = Number(query.get('max') || 100000000)
+    const page = Number(query.get('page') || 1)
+    requireThat(
+      ['newest', 'asc', 'desc'].includes(sort) &&
+        (!category || categories.includes(category)) &&
+        q.length <= 120 &&
+        Number.isInteger(max) &&
+        max >= 0 &&
+        max <= 100000000 &&
+        Number.isInteger(page) &&
+        page >= 1 &&
+        page <= 10000,
+      400,
+      'Invalid marketplace filters.'
+    )
+    const order = sort === 'asc' ? 'o.cents ASC,' : sort === 'desc' ? 'o.cents DESC,' : ''
+    const select = ` FROM listings l JOIN offers o ON o.id=l.offer JOIN files f ON f.id=o.file
+      WHERE l.published IS NOT NULL AND o.closed=0 AND o.allowed IS NULL
+      AND (o.ends IS NULL OR o.ends>?) AND o.cents<=?
+      AND (?='' OR l.category=?) AND (?='' OR instr(lower(o.title||' '||l.description||' '||o.license||' '||o.seller),?)>0)
+      AND (o.cap IS NULL OR o.cap>(SELECT count(*) FROM orders r WHERE r.offer=o.id AND r.signature IS NOT NULL))`
+    const args = [Date.now(), max, category, category, q, q]
+    const { total } = get('SELECT count(*) AS total' + select, ...args)
+    const products = db
+      .prepare(`SELECT o.id,o.title,o.seller,o.cents,o.license,o.ends,l.category,l.description,f.size-28 AS bytes
+      ${select} ORDER BY ${order} l.published DESC,o.id LIMIT 12 OFFSET ?`)
+      .all(...args, (page - 1) * 12)
+    return { categories, products, total, pages: Math.ceil(total / 12) }
+  }
   const sale = (id) => get('SELECT * FROM offers WHERE id=?', id)
   const orderFor = (id, buyer) => get('SELECT * FROM orders WHERE offer=? AND buyer=?', id, buyer)
   const counts = (id) =>
@@ -130,7 +178,8 @@ PRAGMA foreign_keys=ON;
       .all(id)
     await Promise.all(pending.map(reconcile))
   }
-  return async ({ path, method, owner, session, body, json, binary }) => {
+  return async ({ path, method, owner, session, body, json, binary, query }) => {
+    if (path === 'marketplace' && method === 'GET') return json(catalog(query))
     const parts = path.split('/')
     const [, id, action] = parts
     requireThat(parts.length <= 3 && hex.test(id), 404, 'Link not found.')
@@ -139,7 +188,9 @@ PRAGMA foreign_keys=ON;
       requireThat(file, 404, 'File not found.')
       if (method === 'GET') {
         const list = db.prepare('SELECT * FROM offers WHERE file=? ORDER BY rowid DESC').all(id)
-        return json(list.map((s) => ({ ...details(s), vault: s.vault, allowed: s.allowed })))
+        return json(
+          list.map((s) => ({ ...details(s), vault: s.vault, allowed: s.allowed, listing: listing(s.id), categories }))
+        )
       }
       if (method === 'POST') {
         const { link, title, cents, license, cap, ends, allowed, wrapped, vault } = await body()
@@ -203,7 +254,50 @@ PRAGMA foreign_keys=ON;
     }
     const s = sale(id)
     requireThat(parts[0] === 'buy' && s, 404, 'Link not found.')
+    if (action === 'listing') {
+      requireThat(s.seller === owner, 403, 'Only the creator can change a listing.')
+      if (method === 'DELETE') {
+        // Retain delivery for earlier purchases, including payments awaiting finality.
+        run('UPDATE listings SET published=NULL WHERE offer=?', id)
+        return json({ ok: true })
+      }
+      requireThat(method === 'POST', 405, 'Use POST to publish.')
+      const { category, description, secret } = await body()
+      requireThat(
+        categories.includes(category) &&
+          typeof description === 'string' &&
+          description.trim().length >= 10 &&
+          description.length <= 600,
+        400,
+        'Select a category and describe your product in 10–600 characters.'
+      )
+      requireThat(
+        typeof secret === 'string' && hex.test(secret) && hash(Buffer.from(secret, 'hex')) === id,
+        400,
+        'Paid link mismatch.'
+      )
+      const current = sale(id)
+      requireThat(
+        current && current.seller === owner && !current.allowed && available(current),
+        409,
+        'Only active, unrestricted offers may be listed.'
+      )
+      const guard = delivery()
+      guard.open(current)
+      const access = guard.seal('market:' + id, Buffer.from(secret, 'hex').toString('base64'))
+      run(
+        `INSERT INTO listings(offer,category,description,access,published) VALUES(?,?,?,?,?)
+      ON CONFLICT(offer) DO UPDATE SET category=excluded.category,description=excluded.description,access=excluded.access,published=excluded.published`,
+        id,
+        category,
+        description.trim(),
+        access,
+        Date.now()
+      )
+      return json({ ok: true })
+    }
     if (method === 'DELETE' && !action && owner === s.seller) {
+      run('UPDATE listings SET published=NULL WHERE offer=?', id)
       run('UPDATE offers SET closed=1 WHERE id=?', id)
       return json({ ok: true })
     }
@@ -216,6 +310,7 @@ PRAGMA foreign_keys=ON;
     if (!action && method === 'GET') {
       return json({
         ...details(s),
+        marketplace: !!listing(id),
         paid: !!o?.paid,
         signature: o?.signature,
         eligible: owner !== s.seller && owner !== treasury,
@@ -320,7 +415,7 @@ PRAGMA foreign_keys=ON;
     requireThat(o?.paid, 403, 'Finalized payment required.')
     if (action === 'file' && method === 'GET') return binary(get('SELECT body FROM files WHERE id=?', s.file))
     if (action === 'key' && method === 'POST') {
-      const { device } = await body()
+      const { device, marketplace } = await body()
       requireThat(
         valid(device, 294) &&
           get('SELECT fingerprint FROM devices WHERE session=?', session)?.fingerprint ===
@@ -334,9 +429,17 @@ PRAGMA foreign_keys=ON;
         400,
         'Unsupported device key.'
       )
+      let payload = delivery().open(s)
+      if (marketplace === true) {
+        const row = get('SELECT access FROM listings WHERE offer=?', id)
+        requireThat(row, 404, 'Use the original paid link.')
+        const secret = delivery().open({ id: 'market:' + id, wrapped: row.access })
+        requireThat(hash(secret) === id, 503, 'Listing key unavailable.')
+        payload = Buffer.concat([payload, secret])
+      }
       const envelope = publicEncrypt(
         { key, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256', oaepLabel: Buffer.from(id) },
-        delivery().open(s)
+        payload
       )
       return json({
         envelope: envelope.toString('base64'),

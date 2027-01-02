@@ -221,13 +221,16 @@ try {
     await call('files', 'POST', a.token, Buffer.alloc(100), { 'x-vydria-meta': 'A'.repeat(100) })
   ).json()
   const sell = 'sell/' + saleFile.id
+  const publicSecret = Buffer.alloc(32, 27)
+  const restrictedSecret = Buffer.alloc(32, 28)
+  const hashSecret = (secret) => createHash('sha256').update(secret).digest('hex')
   const listing = {
     title: 'file.txt',
     license: 'Single use',
     ends: null,
     cap: 1,
     allowed: null,
-    link: 'a'.repeat(64),
+    link: hashSecret(publicSecret),
     cents: 2000,
     wrapped: Buffer.alloc(60, 4).toString('base64'),
     vault: Buffer.alloc(60, 1).toString('base64'),
@@ -236,8 +239,11 @@ try {
   assert.equal((await call(sell, 'POST', b.token, listing)).status, 404)
   for (const bad of [{ cents: 0 }, { cap: -1 }, { ends: 1 }, { cents: 1.2 }, { wrapped: 'x' }])
     assert.equal((await call(sell, 'POST', a.token, { ...listing, ...bad })).status, 400)
-  assert.equal((await call(sell, 'POST', a.token, { ...listing, link: 'b'.repeat(64), allowed: b.owner })).status, 200)
-  assert.equal((await call('buy/' + 'b'.repeat(64), 'GET', c.token)).status, 403)
+  assert.equal(
+    (await call(sell, 'POST', a.token, { ...listing, link: hashSecret(restrictedSecret), allowed: b.owner })).status,
+    200
+  )
+  assert.equal((await call('buy/' + hashSecret(restrictedSecret), 'GET', c.token)).status, 403)
   assert.equal((await call(sell, 'POST', a.token, listing)).status, 200)
   assert.equal((await call('files/' + saleFile.id + '/share', 'POST', a.token)).status, 409)
   assert.equal((await call(buy + '/order', 'POST', a.token)).status, 403)
@@ -246,6 +252,44 @@ try {
   const detail = await (await call(buy, 'GET', b.token)).json()
   assert.equal(detail.wrapped, undefined)
   assert.equal(detail.vault, undefined)
+  const catalog = async (query = '') => (await call('marketplace' + query, 'GET', '')).json()
+  const publish = { category: 'AI agents', description: 'Agent source code', secret: publicSecret.toString('hex') }
+  const postListing = (token, change = {}) => call(buy + '/listing', 'POST', token, { ...publish, ...change })
+  assert.equal((await catalog()).total, 0)
+  assert.equal((await postListing(b.token)).status, 403)
+  assert.equal((await postListing(a.token, { category: 'bad' })).status, 400)
+  assert.equal((await postListing(a.token, { secret: restrictedSecret.toString('hex') })).status, 400)
+  assert.equal(
+    (
+      await call('buy/' + hashSecret(restrictedSecret) + '/listing', 'POST', a.token, {
+        ...publish,
+        secret: restrictedSecret.toString('hex'),
+      })
+    ).status,
+    409
+  )
+  assert.equal((await postListing(a.token)).status, 200)
+  const catalogPage = await catalog('?category=AI%20agents&q=source&max=2000&sort=asc')
+  assert.equal(catalogPage.total, 1)
+  assert.deepEqual(Object.keys(catalogPage.products[0]).sort(), [
+    'bytes',
+    'category',
+    'cents',
+    'description',
+    'ends',
+    'id',
+    'license',
+    'seller',
+    'title',
+  ])
+  assert.equal(catalogPage.products[0].license, listing.license)
+  assert.equal((await catalog('?max=1999')).total, 0)
+  assert.equal((await catalog('?category=Research%20reports')).total, 0)
+  assert.equal((await call('marketplace?sort=bad', 'GET', '')).status, 400)
+  assert.equal((await call(buy + '/listing', 'DELETE', b.token)).status, 403)
+  assert.equal((await call(buy + '/listing', 'DELETE', a.token)).status, 200)
+  assert.equal((await catalog()).total, 0)
+  assert.equal((await postListing(a.token)).status, 200)
   const quote = await (await call(buy + '/order', 'POST', b.token)).json()
   const other = await (await call(buy + '/order', 'POST', c.token)).json()
   const pay = (user, q, cents) =>
@@ -263,6 +307,11 @@ try {
   assert.equal((await pay(b, quote, 2000)).status, 409)
   assert.equal((await pay(c, other, 2000)).status, 409)
   assert.equal(broadcasts, 1)
+  assert.equal((await catalog()).total, 0)
+  assert.equal(
+    (await call(buy + '/key', 'POST', b.token, { device: device.toString('base64'), marketplace: true })).status,
+    403
+  )
   assert.equal((await call(buy + '/key', 'POST', b.token)).status, 403)
   const settle = () => call(buy + '/verify', 'POST', b.token)
   paymentStatus = { confirmationStatus: 'confirmed', err: null }
@@ -274,13 +323,21 @@ try {
   assert.equal((await (await settle()).json()).paid, true)
   assert.equal((await (await settle()).json()).paid, true)
   assert.equal((await call(buy, 'DELETE', a.token)).status, 200)
-  assert.equal((await call('buy/' + 'b'.repeat(64), 'DELETE', a.token)).status, 200)
+  assert.equal((await call('buy/' + hashSecret(restrictedSecret), 'DELETE', a.token)).status, 200)
   assert.equal((await call('files/' + saleFile.id, 'DELETE', a.token)).status, 409)
   assert.equal((await call(buy + '/file', 'GET', b.token)).status, 200)
   assert.equal((await call(buy + '/file', 'GET', c.token)).status, 403)
   const getKey = (u, d) => call(buy + '/key', 'POST', u.token, { device: d.toString('base64') })
   assert.equal((await getKey(c, device)).status, 403)
   assert.equal((await getKey(b, Buffer.alloc(294))).status, 403)
+  const delivered = await (
+    await call(buy + '/key', 'POST', b.token, { device: device.toString('base64'), marketplace: true })
+  ).json()
+  const bundle = privateDecrypt(
+    { key: browser.privateKey, oaepHash: 'sha256', oaepLabel: Buffer.from(listing.link) },
+    Buffer.from(delivered.envelope, 'base64')
+  )
+  assert.deepEqual(bundle, Buffer.concat([Buffer.from(listing.wrapped, 'base64'), publicSecret]))
   const res = await (await getKey(b, device)).json()
   assert.equal(
     privateDecrypt(
