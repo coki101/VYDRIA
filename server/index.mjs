@@ -1,7 +1,7 @@
-import { createServer } from 'node:http'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { randomUUID, timingSafeEqual } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { timingSafeEqual, randomUUID } from 'node:crypto'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,11 +14,9 @@ const CLUSTER = process.env.SOLANA_CLUSTER || 'devnet'
 if (!['devnet', 'mainnet-beta'].includes(CLUSTER)) {
   throw new Error('SOLANA_CLUSTER must be devnet or mainnet-beta.')
 }
-const RPC_URL = process.env.SOLANA_RPC_URL || (
-  CLUSTER === 'devnet'
-    ? 'https://api.devnet.solana.com'
-    : 'https://api.mainnet-beta.solana.com'
-)
+const RPC_URL =
+  process.env.SOLANA_RPC_URL ||
+  (CLUSTER === 'devnet' ? 'https://api.devnet.solana.com' : 'https://api.mainnet-beta.solana.com')
 const ADMIN_API_KEY = process.env.ADMIN_API_KEY || ''
 const TOKEN_PROGRAMS = new Set([
   'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
@@ -124,10 +122,7 @@ async function verifyMint(mintAddress) {
     throw error
   }
 
-  const accountResult = await rpc('getAccountInfo', [
-    mintAddress,
-    { commitment: 'finalized', encoding: 'base64' },
-  ])
+  const accountResult = await rpc('getAccountInfo', [mintAddress, { commitment: 'finalized', encoding: 'base64' }])
   const account = accountResult?.value
   if (!account) {
     const error = new Error('This address does not exist on the selected Solana cluster.')
@@ -258,13 +253,13 @@ async function handleApi(req, res, url) {
   return sendJson(res, 404, { error: 'API route not found.' })
 }
 
-async function serveStatic(req, res, url) {
+async function serveStatic(_req, res, url) {
   let pathname = decodeURIComponent(url.pathname)
   if (pathname === '/admin') pathname = '/admin.html'
   if (pathname === '/') pathname = '/index.html'
 
   const safePath = normalize(pathname).replace(/^([/\\])+/, '')
-  let filePath = resolve(ROOT, safePath)
+  const filePath = resolve(ROOT, safePath)
   if (!filePath.startsWith(ROOT + sep) && filePath !== ROOT) {
     res.writeHead(403)
     return res.end('Forbidden')
@@ -313,10 +308,13 @@ const server = createServer(async (req, res) => {
     return await serveStatic(req, res, url)
   } catch (error) {
     console.error('[vydria-api]', error)
-    if (!res.headersSent) sendJson(res, error.status || 500, {
-      error: error.status ? error.message : 'Internal server error.',
-    })
-    else res.end()
+    if (res.headersSent) {
+      res.end()
+    } else {
+      sendJson(res, error.status || 500, {
+        error: error.status ? error.message : 'Internal server error.',
+      })
+    }
   }
 })
 
