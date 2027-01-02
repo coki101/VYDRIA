@@ -52,9 +52,7 @@
     "lineEnding": "lf",
     "lineWidth": 120,
     "attributePosition": "auto",
-    "includes": [
-      "**"
-    ]
+    "includes": ["**"]
   },
   "assist": {
     "enabled": true,
@@ -95,9 +93,7 @@
           "level": "error",
           "options": {
             "requireAscii": true,
-            "filenameCases": [
-              "kebab-case"
-            ]
+            "filenameCases": ["kebab-case"]
           }
         },
         "useNodejsImportProtocol": "off",
@@ -124,10 +120,6 @@
       "quoteStyle": "single",
       "attributePosition": "auto"
     },
-    "globals": [
-      "document",
-      "navigator",
-      "window"
-    ]
+    "globals": ["document", "navigator", "window"]
   }
 }
