@@ -29,7 +29,7 @@ describe('VYDRIA landing', () => {
   })
 
   it('only accepts theme messages from its own iframe', () => {
-    const view = render(<Landing />)
+    render(<Landing />)
     act(() => {
       window.dispatchEvent(new MessageEvent('message', {
         origin: location.origin,
