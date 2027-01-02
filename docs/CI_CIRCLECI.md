@@ -30,7 +30,7 @@ The `verify-and-package` job runs in a small Node.js 22.24.0 Docker container:
 1. Checks out the selected commit.
 2. Prints the Node/npm versions, restores npm cache and runs `npm ci`.
 3. Installs Chromium for the browser tests.
-4. Runs TypeScript, lint and Vitest checks.
+4. Runs TypeScript and lint, then executes Vitest sequentially with one `vmThreads` worker to stay within the small runner's memory limit.
 5. Runs `npm run test:api`.
 6. Runs `npm run package:namecheap`.
 7. Stores `release/namecheap/` as a CircleCI build artifact.
