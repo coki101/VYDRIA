@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { createServer } from 'node:http'
 import { mkdtemp, rm } from 'node:fs/promises'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -29,7 +29,9 @@ const rpcServer = createServer(async (req, res) => {
   try {
     payload = await new Promise((resolve, reject) => {
       let body = ''
-      req.on('data', (chunk) => { body += chunk })
+      req.on('data', (chunk) => {
+        body += chunk
+      })
       req.on('end', () => resolve(JSON.parse(body || '{}')))
       req.on('error', reject)
     })
@@ -37,11 +39,12 @@ const rpcServer = createServer(async (req, res) => {
     res.writeHead(400).end()
     return
   }
-  const result = payload.method === 'getAccountInfo'
-    ? { value: { owner: TOKEN_PROGRAM, executable: false, data: ['', 'base64'] } }
-    : payload.method === 'getTokenSupply'
-      ? { value: { amount: '1000000000', decimals: 9, uiAmountString: '1' } }
-      : null
+  const result =
+    payload.method === 'getAccountInfo'
+      ? { value: { owner: TOKEN_PROGRAM, executable: false, data: ['', 'base64'] } }
+      : payload.method === 'getTokenSupply'
+        ? { value: { amount: '1000000000', decimals: 9, uiAmountString: '1' } }
+        : null
   res.writeHead(200, { 'content-type': 'application/json' })
   res.end(JSON.stringify({ jsonrpc: '2.0', id: payload.id, result }))
 })
@@ -74,7 +77,9 @@ try {
       const response = await fetch(`${base}/api/health`)
       ready = response.ok
       if (ready) break
-    } catch {}
+    } catch {
+      // The API process may not be ready yet; retry until the timeout.
+    }
     await new Promise((resolve) => setTimeout(resolve, 100))
   }
   assert.equal(ready, true, 'API server did not start')
