@@ -40,7 +40,7 @@ jobs:
 
       - run:
           name: Unit and browser tests
-          command: npm test -- --pool=vmThreads --maxWorkers=1 --no-file-parallelism
+          command: npm test
 
       - run:
           name: API smoke tests
