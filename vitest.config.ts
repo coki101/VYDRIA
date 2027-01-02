@@ -9,5 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './test/setup.ts',
+    pool: 'threads',
+    maxWorkers: 1,
+    fileParallelism: false,
   },
 })

@@ -68,6 +68,11 @@ vi.mock('../../lib/filecoin-pin/download.ts', async (importOriginal) => ({
   downloadFile: mocks.download,
 }))
 
+// FileBrowser tests do not exercise provider-registry RPC lookups; those are covered by ProviderLink tests.
+vi.mock('./provider-link.tsx', () => ({
+  ProviderLink: ({ children = 'Provider' }: { children?: string }) => <span>{children}</span>,
+}))
+
 const hash = `0x${'a'.repeat(64)}`
 const file = {
   id: 'first',

@@ -1,11 +1,9 @@
-import './lib/instrument.ts'
 import * as Sentry from '@sentry/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { Toaster } from 'sonner'
 import App from './app.tsx'
-import { BrowserWalletProvider } from './context/browser-wallet-provider.tsx'
 import { ThemeProvider, useTheme } from './context/theme-provider.tsx'
 
 function ThemedToaster() {
@@ -31,10 +29,8 @@ createRoot(root, {
 }).render(
   <StrictMode>
     <ThemeProvider>
-      <BrowserWalletProvider>
-        <App />
-        <ThemedToaster />
-      </BrowserWalletProvider>
+      <App />
+      <ThemedToaster />
     </ThemeProvider>
   </StrictMode>
 )

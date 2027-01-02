@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 type Theme = 'light' | 'dark'
 const ThemeContext = createContext<{ theme: Theme; toggleTheme: () => void } | null>(null)
-const storageKey = 'filecoin-drive-theme'
+const storageKey = 'vydria-theme'
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [preference, setPreference] = useState<Theme | null>(() => {

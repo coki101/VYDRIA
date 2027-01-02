@@ -430,7 +430,10 @@ it('migrates a saved Calibration preference to Mainnet on remount and connects o
   expect(request).toHaveBeenCalledWith({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x13a' }] })
   await act(async () => first.result.current.disconnect())
   first.unmount()
-  expect(renderHook(useBrowserWallet, { wrapper }).result.current.network).toBe('mainnet')
+  const remounted = renderHook(useBrowserWallet, { wrapper })
+  await waitFor(() => expect(remounted.result.current.restoring).toBe(false))
+  expect(remounted.result.current.network).toBe('mainnet')
+  remounted.unmount()
 })
 
 it('keeps the current network on rejected switches, then migrates Calibration on remount', async () => {
@@ -442,7 +445,10 @@ it('keeps the current network on rejected switches, then migrates Calibration on
   expect(first.result.current.network).toBe('calibration')
   expect(first.result.current.error).toContain('User rejected')
   first.unmount()
-  expect(renderHook(useBrowserWallet, { wrapper }).result.current.network).toBe('mainnet')
+  const remounted = renderHook(useBrowserWallet, { wrapper })
+  await waitFor(() => expect(remounted.result.current.restoring).toBe(false))
+  expect(remounted.result.current.network).toBe('mainnet')
+  remounted.unmount()
 })
 
 it('defaults to Mainnet when the saved network is invalid or browser storage is blocked', () => {

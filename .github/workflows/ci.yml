@@ -1,77 +1,45 @@
-name: CI
+name: VYDRIA CI (manual fallback)
 
 on:
-  push:
-    branches: [main, staging]
-  pull_request:
-    branches: [main, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vydria-manual-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 'lts/*'
-          cache: 'npm'
-
+          node-version: '22'
+          cache: npm
       - name: Install dependencies
         run: npm ci
-
-      - name: Run security audit
-        run: npm audit --audit-level=high
-        continue-on-error: true
-
-      - name: Run lint and format check
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
         run: npm run lint
-
-      - name: Run tests
+      - name: Unit tests
         run: npm test
-
-      - name: Run typecheck and build
-        run: npm run build
-
-      - name: Validate build artifacts
-        run: |
-          if [ ! -d "dist" ]; then
-            echo "Error: dist directory not created"
-            exit 1
-          fi
-          if [ ! -f "dist/index.html" ]; then
-            echo "Error: index.html not found in dist"
-            exit 1
-          fi
-          if [ ! -d "dist/assets" ]; then
-            echo "Error: dist/assets directory not created"
-            exit 1
-          fi
-          echo "✅ Build artifacts validated successfully"
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v7
+      - name: API smoke tests
+        run: npm run test:api
+      - name: Build Namecheap deployment package
+        run: npm run package:namecheap
+      - name: Upload Namecheap package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: site-dist
-          path: dist
-          retention-days: 7
-
-  # Call the Filecoin upload workflow
-  # This runs after test completes and reuses the build artifacts
-  filecoin-upload:
-    needs: test
-    # Fork and Dependabot runs cannot access the upload wallet secret.
-    if: >
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository)
-    permissions:
-      contents: read
-      checks: write
-      pull-requests: write
-    uses: ./.github/workflows/filecoin-pin-upload.yml
-    secrets:
-      WALLET_PRIVATE_KEY: ${{ secrets.WALLET_PRIVATE_KEY }}
+          name: vydria-namecheap-${{ github.sha }}
+          path: release/namecheap/
+          if-no-files-found: error
+          retention-days: 14

@@ -21,6 +21,7 @@ const {
   createContextsMock,
   prepareMock,
   dataSetLiveMock,
+  createCarFromFileMock,
 } = vi.hoisted(() => ({
   executeUploadMock: vi.fn(),
   prepareUploadInputMock: vi.fn(),
@@ -29,6 +30,7 @@ const {
   createContextsMock: vi.fn(),
   prepareMock: vi.fn(),
   dataSetLiveMock: vi.fn(),
+  createCarFromFileMock: vi.fn(),
 }))
 
 vi.mock('../lib/filecoin-pin/storage-chain.ts', () => ({ assertCurrentStorageChain: vi.fn() }))
@@ -46,8 +48,14 @@ vi.mock('filecoin-pin/core/upload', () => ({
 }))
 
 // Vitest resolves the Node export of filecoin-pin, which lacks the browser CAR
-// builders; load the browser build the production bundle actually uses.
-vi.mock('filecoin-pin/core/unixfs', async () => import('../../node_modules/filecoin-pin/dist/core/unixfs/browser.js'))
+// builders; load the browser build the production bundle actually uses. Keep
+// its real implementation by default, but allow oversized CAR lengths to be
+// simulated without allocating hundreds of megabytes in the size-limit test.
+vi.mock('filecoin-pin/core/unixfs', async () => {
+  const actual = await import('../../node_modules/filecoin-pin/dist/core/unixfs/browser.js')
+  createCarFromFileMock.mockImplementation((file: File) => actual.createCarFromFile(file))
+  return { ...actual, createCarFromFile: createCarFromFileMock }
+})
 
 vi.mock('../lib/filecoin-pin/upload-input.ts', () => ({
   prepareUploadInput: prepareUploadInputMock,
@@ -209,27 +217,23 @@ it('refuses uploads before packing when safe directory writes are unavailable', 
     Object.defineProperty(navigator, 'locks', { configurable: true, value: locks })
   }
 })
-it('refuses an upload whose encrypted, wrapped bytes exceed the 200 MB limit even though the raw file does not', {
-  timeout: 60_000,
-}, async () => {
+it('refuses an upload whose encrypted, wrapped bytes exceed the 200 MB limit', async () => {
   useFilecoinPinContextMock.mockReturnValue(baseContext)
-  // Packing + the FEE envelope + the outer wrapper add real overhead on
-  // top of the plaintext (~46 KB measured for a ~198 MB upload) — a raw
-  // file sized just under the limit can still produce an over-limit
-  // upload once encrypted. Real random bytes: an all-zero buffer chunks
-  // down to near-nothing via content-addressed dedup and would not
-  // reproduce this.
-  const size = MAX_FILE_SIZE - 30_000
-  const bytes = new Uint8Array(size)
-  for (let i = 0; i < bytes.length; i += 65536)
-    crypto.getRandomValues(bytes.subarray(i, Math.min(i + 65536, bytes.length)))
-  const bigFile = new File([bytes], 'big.bin')
-  const carResult = await createCarFromFile(bigFile)
-  prepareUploadInputMock.mockResolvedValueOnce({ rootCid: carResult.rootCid, carBytes: carResult.carBytes })
+  // The CAR/encryption format is covered by their own tests. This test isolates
+  // the upload-size guard with a length-only sentinel instead of allocating a
+  // ~200 MB random file and materializing several CAR/envelope copies.
+  const oversizedCarBytes = new Proxy(new Uint8Array(), {
+    get: (target, property) => (property === 'length' ? MAX_FILE_SIZE + 1 : Reflect.get(target, property, target)),
+  })
+  createCarFromFileMock.mockResolvedValueOnce({
+    rootCid: baseCar.rootCid,
+    carBytes: oversizedCarBytes,
+  })
   const { result } = renderHook(useFilecoinUpload)
   await act(async () => {
-    await expect(result.current.uploadFile(bigFile)).rejects.toThrow(/200 MB browser upload limit/)
+    await expect(result.current.uploadFile(testFile)).rejects.toThrow(/200 MB browser upload limit/)
   })
+  expect(createCarFromFileMock).toHaveBeenCalledOnce()
   expect(executeUploadMock).not.toHaveBeenCalled()
 })
 
