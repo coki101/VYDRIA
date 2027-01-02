@@ -198,6 +198,9 @@ body:has(#how[open]){overflow:hidden}
  .ca-tools button{padding:9px}.ca-strip strong{grid-row:2;grid-column:1/-1;font-size:13px}
  .hero .launch-note{margin-inline:auto}
 }
+.hero .intro{max-width:365px;text-wrap:pretty}
+@media(min-width:821px) and (max-width:1000px){.hero .hero-actions{gap:12px}.hero-actions a{font-size:14px}.hero-actions .primary{padding:10px 13px}.hero .intro{font-size:18px}}
+@media(max-width:380px){.hero .hero-actions{gap:12px}.hero-actions a{font-size:14px}.hero-actions .primary{padding:10px 12px}}
 </style>
 </head>
 <body>
@@ -218,48 +221,48 @@ body:has(#how[open]){overflow:hidden}
  <div class="ca-tools"><button id="token-ca-copy" disabled type="button" aria-live="polite">Copy CA</button><a id="token-ca-explorer" target="_blank" rel="noopener noreferrer" hidden>Solscan ↗</a></div>
 </section>
 <div id="home" class="page">
-<canvas id="scene" aria-label="Illustrative animation of a future encrypted file-storage flow. It does not show live providers or upload real files. Drag to rotate, hold Shift and use the mouse wheel to zoom, or explore the steps below."></canvas>
+<canvas id="scene" aria-label="Interactive guide to file encryption, storage and retrieval. Drag to rotate, hold Shift and use the mouse wheel to zoom, or explore the steps below."></canvas>
 
-<main class="hero"><h1>A drive,<br>right in your<br><em>browser.</em></h1><p class="intro">A private file workspace<br>with Solana sign-in.</p><div class="hero-actions"><a class="primary" href="#how-it-works">How it works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></a><a href="#roadmap">Roadmap <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a></div>
-<p class="launch-note">Files stay encrypted off-chain. Add a public proof on Solana Mainnet when you choose.</p>
+<main class="hero"><h1>Encrypt first.<br>Share on<br><em>your terms.</em></h1><p class="intro">Sign in with Solana. Encrypt files in your browser and share them with a 24-hour link.</p><div class="hero-actions"><a class="primary" href="/app" target="_top">Open Drive <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a><a href="#how-it-works">How it works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a></div>
+<p class="launch-note">Keep files off-chain. Publish a fingerprint on Solana Mainnet only when you choose.</p>
 
 </main>
 <aside class="side" aria-label="How VYDRIA works">
-<section class="panel"><div class="panel-head">STORAGE MODEL · PREVIEW <span>01</span></div>
+<section class="panel"><div class="panel-head">PRIVATE STORAGE <span>01</span></div>
 <svg class="world-map" viewBox="0 0 160 68" role="img" aria-label="Illustration of connected storage nodes across the world"><g fill="#e1f4e8"><path d="M7 17l17-10 23 3 7 9-10 7-4 13-10-5-7-10-11 2zM39 38l14 6 4 11-9 12-6-14zM70 14l12-5 10 6 11-5 25 2 23 11-8 13-16-3-9 9-13-12-10 3-6-12-15 5zM76 29l17 4 4 13-10 13-8-13zM128 49l15-4 11 10-8 6-16-3z"/></g><g stroke="#5ca981" stroke-width=".7" fill="none"><path d="M28 21Q80-6 87 21T130 27M28 21Q65 65 48 49M87 21L88 43 130 27 141 54M48 49Q92 12 130 27"/></g><g fill="#059669"><circle cx="28" cy="21" r="2.5"/><circle cx="48" cy="49" r="2.5"/><circle cx="87" cy="21" r="2.5"/><circle cx="88" cy="43" r="2.5"/><circle cx="130" cy="27" r="2.5"/><circle cx="141" cy="54" r="2.5"/></g></svg>
 <div class="panel-row"><span>PROVIDER</span><b>VYDRIA</b></div><div class="panel-row"><span>STORAGE</span><b>OFF-CHAIN</b></div></section>
-<section class="panel"><div class="panel-head">INTEGRITY FLOW · PREVIEW <span>02</span></div><div class="large-number" id="integrity">SHA-256 <small>ENCRYPTED FILE</small></div><div class="large-number integrity-proof">Memo <small>OPTIONAL PROOF</small></div><div id="load-bar"></div><div class="panel-row"><span id="phase-label">CONTENT ADDRESS</span><b id="phase-state">READY</b></div></section>
-<section class="panel"><div class="panel-head">WALLET FLOW · PREVIEW <span>03</span></div><div class="wallet-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-6v5h6"/><circle cx="17" cy="14.5" r=".6"/></svg><span>You’re in control.</span></div><p class="panel-copy">Sign in with your Solana wallet. Only publishing a proof requires a network fee.</p><a class="wallet-link" href="/app" target="_top">Open Drive ↗</a></section>
+<section class="panel"><div class="panel-head">FILE INTEGRITY <span>02</span></div><div class="large-number" id="integrity">SHA-256 <small>ENCRYPTED FILE</small></div><div class="large-number integrity-proof">Memo <small>OPTIONAL PROOF</small></div><div id="load-bar"></div><div class="panel-row"><span id="phase-label">INPUT</span><b id="phase-state">FILES</b></div></section>
+<section class="panel"><div class="panel-head">SOLANA WALLET <span>03</span></div><div class="wallet-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-6v5h6"/><circle cx="17" cy="14.5" r=".6"/></svg><span>Sign in with Solana.</span></div><p class="panel-copy">Sign a one-time message to open your drive. No fee or spending permission is required to sign in.</p><a class="wallet-link" href="/app" target="_top">Open Drive ↗</a></section>
 </aside>
 <div id="file-preview" class="file-preview" hidden><div class="preview-paper"><img src="/vydria-mark.svg" alt="VYDRIA mark"></div><div id="finish-action" hidden><a class="primary workspace" href="/app" target="_top">Open Drive</a></div></div>
-<section class="status"><h2 id="mode">Illustrative storage flow</h2><p id="detail">This animation is a concept preview, not a live file workspace.</p></section>
-<section class="tour" aria-label="Illustrative storage flow, not connected to a live provider"><div class="tour-top"><span><i class="dot"></i>ILLUSTRATIVE FLOW · NOT LIVE STORAGE</span></div><div class="tour-controls"><input aria-label="Tour playhead" id="timeline" class="rail" type="range" min="0" max="39" value="0" step="0.01"></div><div class="steps"><button data-time="0" class="active">01 BROWSER</button><button data-time="5">02 ENCRYPT</button><button data-time="7.5">03 UPLOAD</button><button data-time="10">04 STORE</button><button data-time="20">05 VERIFY</button><button data-time="25">06 FETCH</button></div></section>
-<div class="fallback" id="fallback" hidden><img src="/vydria-mark.svg" alt=""><a href="#how-it-works">Explore the file journey ↓</a><span>The interactive 3D view requires WebGL.</span></div>
+<section class="status"><h2 id="mode">Choose your files</h2><p id="detail">Select a file or a folder from your device.</p></section>
+<section class="tour" aria-label="Interactive guide to encrypted storage"><div class="tour-top"><span><i class="dot"></i>HOW IT WORKS · INTERACTIVE GUIDE</span></div><div class="tour-controls"><input aria-label="Tour playhead" id="timeline" class="rail" type="range" min="0" max="39" value="0" step="0.01"></div><div class="steps"><button data-time="0" class="active">01 SELECT</button><button data-time="5">02 ENCRYPT</button><button data-time="7.5">03 UPLOAD</button><button data-time="10">04 STORE</button><button data-time="20">05 PROOF</button><button data-time="25">06 OPEN</button></div></section>
+<div class="fallback" id="fallback" hidden><img src="/vydria-mark.svg" alt=""><a href="#how-it-works">See how encryption works ↓</a><span>Your files and their names are encrypted before upload.</span></div>
 </div>
 <section class="guide" id="how-it-works" aria-labelledby="guide-title">
   <div class="wrap">
     <span class="kicker">01 &nbsp; / &nbsp; How it works</span>
-    <h2 id="guide-title">From upload to retrieval.</h2>
+    <h2 id="guide-title">What happens to your files?</h2>
     <p class="lede">Your wallet identifies you. Your passphrase unlocks your files.</p>
     <ol class="journey">
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wallet" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div><span class="number">01</span><h3>Connect your wallet</h3><p>Choose a Solana wallet in your browser. Review the permissions before signing in to your workspace.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-lock lucide-file-lock-2" aria-hidden="true"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 17v-2a2 2 0 0 0-4 0v2"></path><rect width="8" height="5" x="3" y="17" rx="1"></rect></svg></div><span class="number">02</span><h3>Encrypt on your device</h3><p>Set a vault passphrase and keep it safe. Your browser encrypts each file and its name before upload.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-upload lucide-upload-cloud" aria-hidden="true"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></svg></div><span class="number">03</span><h3>Store the encrypted file</h3><p>VYDRIA stores encrypted data on its server. You can publish a fingerprint on Solana Mainnet for a network fee.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check-corner lucide-file-check-2" aria-hidden="true"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m14 20 2 2 4-4"></path></svg></div><span class="number">04</span><h3>Verify and retrieve</h3><p>VYDRIA checks the downloaded data against the original fingerprint, then decrypts the file locally.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wallet" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div><span class="number">01</span><h3>Connect your wallet</h3><p>Choose your Solana wallet and sign a one-time message. Your private key stays in your wallet.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-lock lucide-file-lock-2" aria-hidden="true"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 17v-2a2 2 0 0 0-4 0v2"></path><rect width="8" height="5" x="3" y="17" rx="1"></rect></svg></div><span class="number">02</span><h3>Encrypt on your device</h3><p>Keep your vault passphrase safe. You’ll need it and your wallet to open your files on another device.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-upload lucide-upload-cloud" aria-hidden="true"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></svg></div><span class="number">03</span><h3>Store and share</h3><p>VYDRIA stores encrypted files off-chain. Share a single file by link or QR code. The link expires after 24 hours, or you can revoke it sooner.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check-corner lucide-file-check-2" aria-hidden="true"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m14 20 2 2 4-4"></path></svg></div><span class="number">04</span><h3>Check every download</h3><p>Your browser checks the encrypted file against its original fingerprint before decrypting it. You can also record that fingerprint on Solana Mainnet for a network fee.</p></li>
     </ol>
   </div>
 </section>
 <section class="guide" id="roadmap" aria-labelledby="road-title">
   <div class="wrap">
     <div><span class="kicker">02 &nbsp; / &nbsp; Roadmap</span>
-      <h2 id="road-title">Where we’re <br>going.</h2>
-      <a class="technical" href="https://github.com/coki101/VYDRIA/blob/feat/vydria-solana-render-foundation/docs/SOLANA_MIGRATION.md" target="_blank" rel="noopener">Technical plan <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+      <h2 id="road-title">VYDRIA <br>roadmap.</h2>
+      <a class="technical" href="https://github.com/coki101/VYDRIA/blob/feat/vydria-solana-render-foundation/docs/SOLANA_MIGRATION.md" target="_blank" rel="noopener">How VYDRIA works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
     </div>
     <ol class="milestones">
-      <li><span class="number">Built</span><h3>Solana sign-in</h3><p>Verify wallet ownership with a one-time message. No spending permissions are required.</p></li>
-<li><span class="number">Built</span><h3>Encrypted drive</h3><p>Manage files and folders, create 24-hour links and optionally publish file fingerprints on Mainnet.</p></li>
-<li><span class="number">Next</span><h3>Recovery and security review</h3><p>Validate recovery across devices and review storage limits and key management.</p></li>
-<li><span class="number">Research</span><h3>Decentralized storage</h3><p>Evaluate providers for availability, cost, retention and deletion before moving encrypted files.</p></li></ol>
+      <li><span class="number">Access</span><h3>Solana sign-in</h3><p>Verify wallet ownership with a one-time message. No spending permissions are required.</p></li>
+<li><span class="number">Privacy</span><h3>Encrypted drive</h3><p>Organize files into folders, search by name and download entire folders as ZIP archives.</p></li>
+<li><span class="number">Sharing</span><h3>Time-limited access</h3><p>Send a link or QR code for one file. Revoke the link without affecting the rest of your drive.</p></li>
+<li><span class="number">Verification</span><h3>Optional Mainnet proof</h3><p>Publish the encrypted file’s fingerprint in a Solana memo. The record is public and permanent. Your file stays off-chain.</p></li></ol>
   </div>
 </section>
 <footer class="endbar"><span>VYDRIA</span><a href="#home">Back to top <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer>
@@ -417,7 +420,6 @@ try {
   for(let i=0;i<8;i++){const angle=i*Math.PI/4;const spoke=mesh(new THREE.BoxGeometry(.035,.08,.72),steel,underside,Math.sin(angle)*.55,-.23,Math.cos(angle)*.55);spoke.rotation.y=angle;}
   for(let i=0;i<3;i++){mesh(new THREE.CylinderGeometry(.3-i*.065,.27-i*.065,.2,32,1,true),i%2?dark:ceramic,underside,0,-.35-i*.16);ring(.27-i*.065,.014,aqua,underside,-.45-i*.16);}
   for(let i=0;i<6;i++){const a=i*Math.PI/3;const flap=mesh(new THREE.BoxGeometry(.09,.19,.025),i%2?coral:ceramic,underside,Math.sin(a)*.15,-.8,Math.cos(a)*.15);flap.rotation.set(.3*Math.cos(a),a,-.3*Math.sin(a));}
-  // Illustrative labels only; live Tapedrive node discovery will replace these in the Solana storage phase.
   const providers=[{"name":"Storage node 01"},{"name":"Storage node 02"},{"name":"Storage node 03"},{"name":"Storage node 04"},{"name":"Storage node 05"},{"name":"Storage node 06"},{"name":"Storage node 07"}];
   const nodes=[];
   function textSprite(text,color='#ffffff') {
@@ -506,8 +508,8 @@ try {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t=reduced?2:0,last=performance.now(),section=-1,yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,scrubbing=false,carryingLaunch=false,zoom=1,targetZoom=1;
   const rail=$('timeline');
-  const modes=['Preview the workspace','Encrypt locally','Prepare an upload','Store encrypted data','Verify availability','Retrieve and decrypt'];
-  const details=['Choose a file or folder in your browser.','Encrypt file contents and paths on your device.','Transfer only encrypted bytes to VYDRIA.','Encrypted files stay off-chain. The nodes illustrate a storage model.','Optionally publish the encrypted file fingerprint on Solana.','Check the fingerprint and decrypt the file locally.'];
+  const modes=['Choose your files','Encrypt on your device','Upload securely','Store off-chain','Add a public proof','Open your file'];
+  const details=['Select a file or a folder from your device.','Your browser encrypts file contents and names before upload.','VYDRIA receives the encrypted data. Your vault passphrase stays on your device.','Organize files into folders and share individual files with a 24-hour link.','Record a fingerprint on Solana Mainnet if you choose. Your wallet shows the network fee.','Your browser checks the fingerprint before decrypting the file.'];
   // The rail shows label-space progress: step starts (playhead 0,5,7.5,10,20,25) are unevenly
   // spaced, so a piecewise map lands the dot on each step's measured label center as it begins.
   // The dot reaches the rail end as the fetch completes (playhead 30), then rests there.
@@ -667,8 +669,8 @@ try {
     const s=time<5?0:time<7.5?1:time<10?2:time<20?3:time<25?4:5;
     if(s!==section){section=s;$('mode').textContent=modes[s];$('detail').textContent=details[s];document.querySelectorAll('[data-time]').forEach((b,i)=>{b.classList.toggle('active',i===s);b.setAttribute('aria-pressed',String(i===s));});}
     rail.value=String(railFrom(t)*39);
-    $('phase-label').textContent=['CONTENT ADDRESS','ENCRYPTION','CONTENT ADDRESS','STORAGE','STORAGE PROOF','CONTENT CHECK'][s];
-    $('phase-state').textContent=['READY','ENCRYPTING','ADDRESSING',time<15?'STORING':'STORED','VERIFIED','VERIFIED'][s];
+    $('phase-label').textContent=['INPUT','ENCRYPTION','TRANSFER','STORAGE','SOLANA MEMO','FILE CHECK'][s];
+    $('phase-state').textContent=['FILES','AES-GCM','ENCRYPTED','OFF-CHAIN','OPTIONAL','SHA-256'][s];
     const verified=smooth(20,23,time);Array.from($('load-bar').children).forEach((bar,i)=>bar.classList.toggle('on',i<(time<20?6+smooth(5,15,time)*7:13+verified*11)));
     if(t>=3.5)carryingLaunch=false;
     const preview=$('file-preview');preview.hidden=time<28.1&&!carryingLaunch;
