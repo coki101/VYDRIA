@@ -4,19 +4,16 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { assertMainnet, createDrive } from './drive.mjs'
 
 const APP_ROOT = resolve(fileURLToPath(new URL('../', import.meta.url)))
 const ROOT = join(APP_ROOT, 'dist')
 const DATA_DIR = resolve(process.env.DATA_DIR || join(APP_ROOT, '.data'))
 const CONFIG_FILE = join(DATA_DIR, 'public-config.json')
 const PORT = Number(process.env.PORT || 10000)
-const CLUSTER = process.env.SOLANA_CLUSTER || 'devnet'
-if (!['devnet', 'mainnet-beta'].includes(CLUSTER)) {
-  throw new Error('SOLANA_CLUSTER must be devnet or mainnet-beta.')
-}
-const RPC_URL =
-  process.env.SOLANA_RPC_URL ||
-  (CLUSTER === 'devnet' ? 'https://api.devnet.solana.com' : 'https://api.mainnet-beta.solana.com')
+const CLUSTER = 'mainnet-beta'
+// Never accept a leftover Devnet endpoint from an older cPanel deployment.
+const RPC_URL = process.env.SOLANA_MAINNET_RPC_URL || 'https://api.mainnet-beta.solana.com'
 const ADMIN_API_KEY = process.env.ADMIN_API_KEY || ''
 const TOKEN_PROGRAMS = new Set([
   'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
@@ -51,10 +48,9 @@ function sendJson(res, status, value) {
 }
 
 function publicConfig(config) {
-  const mintAddress = config?.mintAddress || null
-  const explorerUrl = mintAddress
-    ? `https://solscan.io/token/${mintAddress}${CLUSTER === 'devnet' ? '?cluster=devnet' : ''}`
-    : null
+  if (config?.cluster !== CLUSTER) config = null
+  const mintAddress = config?.mintAddress ?? null
+  const explorerUrl = mintAddress ? `https://solscan.io/token/${mintAddress}` : null
   return {
     project: 'VYDRIA',
     cluster: CLUSTER,
@@ -85,7 +81,7 @@ async function writeConfig(config) {
   await rename(tempFile, CONFIG_FILE)
 }
 
-function isSolanaPublicKey(value) {
+function decodeSolanaKey(value) {
   if (typeof value !== 'string' || value.length < 32 || value.length > 44) return false
   let number = 0n
   for (const char of value) {
@@ -93,13 +89,13 @@ function isSolanaPublicKey(value) {
     if (digit < 0) return false
     number = number * 58n + BigInt(digit)
   }
-  let byteLength = 0
+  const bytes = []
   while (number > 0n) {
-    byteLength += 1
+    bytes.unshift(Number(number & 255n))
     number >>= 8n
   }
   const leadingOnes = value.match(/^1*/)?.[0].length || 0
-  return byteLength + leadingOnes === 32
+  return bytes.length + leadingOnes === 32 ? Buffer.from([...Array(leadingOnes).fill(0), ...bytes]) : null
 }
 
 async function rpc(method, params) {
@@ -116,12 +112,13 @@ async function rpc(method, params) {
 }
 
 async function verifyMint(mintAddress) {
-  if (!isSolanaPublicKey(mintAddress)) {
+  if (!decodeSolanaKey(mintAddress)) {
     const error = new Error('Enter a valid 32-byte Solana address.')
     error.status = 400
     throw error
   }
 
+  await assertMainnet(rpc)
   const accountResult = await rpc('getAccountInfo', [mintAddress, { commitment: 'finalized', encoding: 'base64' }])
   const account = accountResult?.value
   if (!account) {
@@ -216,7 +213,9 @@ async function readBody(req, maxBytes = 2048) {
   }
 }
 
+const drive = createDrive({ dataDir: DATA_DIR, rpc, publicKey: decodeSolanaKey, sendJson, readBody })
 async function handleApi(req, res, url) {
+  if (url.pathname.startsWith('/api/drive/')) return drive(req, res, url)
   if (req.method === 'GET' && url.pathname === '/api/health') {
     return sendJson(res, 200, { ok: true, service: 'vydria-api' })
   }
@@ -246,6 +245,7 @@ async function handleApi(req, res, url) {
     if (!mintAddress) return sendJson(res, 400, { error: 'mintAddress is required. Use DELETE to clear it.' })
 
     const verified = await verifyMint(mintAddress)
+    verified.cluster = CLUSTER
     await writeConfig(verified)
     return sendJson(res, 200, publicConfig(verified))
   }
@@ -307,7 +307,7 @@ const server = createServer(async (req, res) => {
     }
     return await serveStatic(req, res, url)
   } catch (error) {
-    console.error('[vydria-api]', error)
+    if (!error.status) console.error('[vydria-api]', error.name)
     if (res.headersSent) {
       res.end()
     } else {

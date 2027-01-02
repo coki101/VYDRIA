@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VYDRIA — Private file workspace preview.</title>
-<meta name="description" content="VYDRIA is a private file workspace being built for Solana. File storage is not enabled in this preview.">
+<title>VYDRIA — Encrypted storage with Solana</title>
+<meta name="description" content="Sign in with Solana and encrypt files in your browser.">
 <script>
 try { document.documentElement.dataset.theme = window.parent !== window ? window.parent.document.documentElement.dataset.theme : localStorage.getItem('vydria-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
 </script>
@@ -92,20 +92,7 @@ body{font-family:'Funnel Sans',Arial,sans-serif}h1,h2,.brand,.large-number{font-
 @media(max-width:820px){.top-actions{gap:8px}.theme-toggle{width:36px;height:36px}}
 @media(max-width:360px){.topbar{gap:5px}.brand{font-size:16px;gap:5px}.brand-mark{width:26px}.top-actions{gap:5px}.outline{padding:8px;font-size:10px}}
 
-/* Public token contract: hydrated from the protected backend configuration. */
-.token-ca{display:flex;flex-direction:column;gap:8px;width:min(100%,440px);margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(13,31,21,.84);color:#f1fff5;backdrop-filter:blur(10px);box-shadow:0 12px 35px #06120b22}
-.token-ca-heading,.token-ca-footer,.token-ca-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.token-ca-label{font:600 10px 'Funnel Sans',sans-serif;letter-spacing:.13em;color:#6ee7b7}
-.token-ca-status{font:600 9px 'Funnel Sans',sans-serif;letter-spacing:.1em;color:#9bb2a2}
-.token-ca strong{font:500 13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:#f1fff5}
-.token-ca-footer{font:11px 'Funnel Sans',sans-serif;color:#9bb2a2}
-.token-ca-actions{justify-content:flex-end}
-.token-ca button,.token-ca a{border:1px solid #41684e;border-radius:7px;background:#142c1d;color:#d1fae5;padding:7px 10px;font:600 10px 'Funnel Sans',sans-serif;white-space:nowrap}
-.token-ca a[hidden]{display:none}
-.token-ca button:disabled{opacity:.5;cursor:not-allowed}
-.launch-note{font-size:13px;line-height:1.55;color:var(--mid);max-width:380px;margin:12px 0 0}
-@media(min-width:821px){.hero .token-ca{width:min(100%,450px)}}
-@media(max-width:820px){.token-ca{margin:18px auto 0;width:min(100%,420px);text-align:left}.token-ca-footer{align-items:flex-start;flex-wrap:wrap}.launch-note{margin-inline:auto}}
+.launch-note{font-size:14px;line-height:1.55;color:var(--mid);margin:14px 0 0}
 /* Navigation and product sections */
 :root{--surface:#fbfefc;--accent:#006e50;--header:80px;scroll-padding-top:var(--header)}
 [data-theme=dark]{--surface:#091910;--accent:#6ee7b7}
@@ -128,12 +115,12 @@ body .topbar{position:fixed;inset:0 0 auto;z-index:10;margin:0;padding:0 5%;heig
 .hero-actions a{width:auto;font-size:15px;font-weight:500;gap:10px}
 .hero-actions .primary{padding:12px 20px}
 .hero .launch-note{max-width:320px}
-@media(min-width:821px){.hero{top:15%}.tour{bottom:42px}.status{bottom:58px}.side{top:120px}.token-ca{max-width:94%}}
+@media(min-width:821px){.hero{top:15%}.tour{bottom:42px}.status{bottom:58px}.side{top:120px}}
 .guide{background:var(--surface);border-top:1px solid var(--line);padding:clamp(54px,7vw,114px) 6%}
 .wrap,.endbar{max-width:1340px;margin:auto}
-.guide h2,#how h2{font-size:clamp(38px,4.6vw,72px);line-height:1.06;font-weight:500;letter-spacing:-.05em;margin:22px 0 14px}
+.guide h2{font-size:clamp(38px,4.6vw,72px);line-height:1.06;font-weight:500;letter-spacing:-.05em;margin:22px 0 14px}
 .guide h3{font:550 clamp(21px,1.7vw,27px)/1.2 Aspekta,sans-serif;letter-spacing:-.035em;margin:10px 0}
-.guide p,#how p{font-size:16px;line-height:1.6;color:var(--mid);margin:0}
+.guide p{font-size:16px;line-height:1.6;color:var(--mid);margin:0}
 .guide .lede{font-size:18px}
 .kicker,.number{font:600 12px 'Funnel Sans',sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
 .guide ol{padding:0;list-style:none;margin:0}
@@ -153,8 +140,6 @@ body .topbar{position:fixed;inset:0 0 auto;z-index:10;margin:0;padding:0 5%;heig
 .milestones li:nth-child(2):after{border-color:var(--accent);box-shadow:0 0 0 6px #10b98124}
 .milestones li:nth-child(n+3) .number{color:var(--mid)}
 .endbar{width:88%;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:20px 0;font-weight:550}
-#how{background:var(--surface);border-radius:22px;padding:32px}
-#how h2{font-size:40px}
 #close-how{display:grid;place-items:center;color:inherit;border-radius:50%;margin:-8px}
 body:has(#how[open]){overflow:hidden}
 @media(max-width:1000px){.guide .journey{grid-template-columns:1fr 1fr;row-gap:36px}.journey li:nth-child(2):before{display:none}.topbar .nav{gap:18px}}
@@ -194,6 +179,25 @@ body:has(#how[open]){overflow:hidden}
   .fallback img{width:68px}
 }
 
+
+:root{--strip:62px;scroll-padding-top:calc(var(--header) + var(--strip))}
+.ca-strip{position:fixed;inset:var(--header) 0 auto;z-index:9;display:flex;height:var(--strip);align-items:center;justify-content:center;gap:26px;background:#08241c;color:#f5fff9;border-bottom:1px solid #28644e;padding:0 3%}
+.ca-brand,.ca-tools{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.ca-brand b{background:#65efbd;color:#062217;padding:7px 9px;border-radius:8px;letter-spacing:.04em}
+.ca-brand small{display:block;color:#9ed7c1;font-size:12px;font-weight:400}
+.ca-strip strong{font:500 15px/1.35 ui-monospace,monospace;user-select:all;overflow-wrap:anywhere}
+.ca-tools button{border:0;background:#60eabb;color:#052218;border-radius:9px;padding:10px 15px;font-weight:600}
+.ca-tools button:disabled{background:#204937;color:#baddce}
+.ca-tools a{color:#bbf6df}
+@media(min-width:821px){.hero,.side{top:max(167px,18%)}.side .panel{padding:14px}.side .panel-copy{font-size:14px}.side .panel-head{font-size:11px}}
+@media(max-width:1000px){.ca-strip{gap:14px}.ca-strip strong{font-size:13px}.ca-tools{font-size:13px}}
+@media(max-width:820px){
+ :root{--strip:96px}.page{padding-top:calc(var(--header) + var(--strip))}
+ .ca-strip{display:grid;grid-template-columns:1fr auto;grid-template-rows:40px 37px;align-content:center;gap:3px 6px;padding:0 4%}
+ .ca-brand,.ca-tools{font-size:12px;gap:7px}.ca-brand small{font-size:11px}.ca-brand b{padding:6px}
+ .ca-tools button{padding:9px}.ca-strip strong{grid-row:2;grid-column:1/-1;font-size:13px}
+ .hero .launch-note{margin-inline:auto}
+}
 </style>
 </head>
 <body>
@@ -205,28 +209,29 @@ body:has(#how[open]){overflow:hidden}
     <a href="https://github.com/coki101/VYDRIA" target="_blank" rel="noopener">GitHub <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
   </nav>
   <div class="top-actions"><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme" title="Switch to dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path class="moon" d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></g></svg></button>
-    <button class="workspace" aria-haspopup="dialog" aria-controls="how" aria-label="Coming soon — Solana app"><svg width="19" height="17" viewBox="0 0 24 20" aria-hidden="true"><path fill="currentColor" d="M4 0h20l-4 4H0zm-4 8h20l4 4H4zm4 8h20l-4 4H0z"/></svg>Coming soon</button>
+    <a class="workspace" href="/app" target="_top"><svg width="19" height="17" viewBox="0 0 24 20" aria-hidden="true"><path fill="currentColor" d="M4 0h20l-4 4H0zm-4 8h20l4 4H4zm4 8h20l-4 4H0z"/></svg>Open Drive</a>
   </div>
 </header>
+<section class="ca-strip" aria-label="VYDRIA contract address">
+ <div class="ca-brand"><b>CA</b><span>VYDRIA <small>Solana Mainnet</small></span></div>
+ <strong id="token-ca-value" aria-live="polite">Loading contract address…</strong>
+ <div class="ca-tools"><button id="token-ca-copy" disabled type="button" aria-live="polite">Copy CA</button><a id="token-ca-explorer" target="_blank" rel="noopener noreferrer" hidden>Solscan ↗</a></div>
+</section>
 <div id="home" class="page">
 <canvas id="scene" aria-label="Illustrative animation of a future encrypted file-storage flow. It does not show live providers or upload real files. Drag to rotate, hold Shift and use the mouse wheel to zoom, or explore the steps below."></canvas>
 
-<main class="hero"><h1>A drive,<br>right in your<br><em>browser.</em></h1><p class="intro">A private file workspace<br>being built for Solana.</p><div class="hero-actions"><a class="primary" href="#how-it-works">How it works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></a><a href="#roadmap">Roadmap <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a></div>
-<p class="launch-note">Explore the preview. Wallet access and uploads are coming soon.</p>
-<section class="token-ca" aria-label="VYDRIA token contract address">
-  <div class="token-ca-heading"><span class="token-ca-label">VYDRIA TOKEN · <span id="token-ca-network">SOLANA</span></span><span class="token-ca-status" id="token-ca-status">LOADING CA</span></div>
-  <strong id="token-ca-value">Loading token address…</strong>
-  <div class="token-ca-footer"><span id="token-ca-caption">Public contract address</span><div class="token-ca-actions"><button type="button" id="token-ca-copy" disabled>Copy CA</button><a id="token-ca-explorer" href="#" target="_blank" rel="noopener noreferrer" hidden>Solscan ↗</a></div></div>
-</section>
+<main class="hero"><h1>A drive,<br>right in your<br><em>browser.</em></h1><p class="intro">A private file workspace<br>with Solana sign-in.</p><div class="hero-actions"><a class="primary" href="#how-it-works">How it works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></a><a href="#roadmap">Roadmap <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a></div>
+<p class="launch-note">Files stay encrypted off-chain. Add a public proof on Solana Mainnet when you choose.</p>
+
 </main>
 <aside class="side" aria-label="How VYDRIA works">
 <section class="panel"><div class="panel-head">STORAGE MODEL · PREVIEW <span>01</span></div>
 <svg class="world-map" viewBox="0 0 160 68" role="img" aria-label="Illustration of connected storage nodes across the world"><g fill="#e1f4e8"><path d="M7 17l17-10 23 3 7 9-10 7-4 13-10-5-7-10-11 2zM39 38l14 6 4 11-9 12-6-14zM70 14l12-5 10 6 11-5 25 2 23 11-8 13-16-3-9 9-13-12-10 3-6-12-15 5zM76 29l17 4 4 13-10 13-8-13zM128 49l15-4 11 10-8 6-16-3z"/></g><g stroke="#5ca981" stroke-width=".7" fill="none"><path d="M28 21Q80-6 87 21T130 27M28 21Q65 65 48 49M87 21L88 43 130 27 141 54M48 49Q92 12 130 27"/></g><g fill="#059669"><circle cx="28" cy="21" r="2.5"/><circle cx="48" cy="49" r="2.5"/><circle cx="87" cy="21" r="2.5"/><circle cx="88" cy="43" r="2.5"/><circle cx="130" cy="27" r="2.5"/><circle cx="141" cy="54" r="2.5"/></g></svg>
-<div class="panel-row"><span>PROVIDER</span><b>TO BE SELECTED</b></div><div class="panel-row"><span>INTEGRATION</span><b>IN DEVELOPMENT</b></div></section>
-<section class="panel"><div class="panel-head">INTEGRITY FLOW · PREVIEW <span>02</span></div><div class="large-number" id="integrity">OBJECT ID <small>PROVIDER-DEFINED</small></div><div class="large-number integrity-proof">Status <small>NOT YET CONNECTED</small></div><div id="load-bar"></div><div class="panel-row"><span id="phase-label">CONTENT ADDRESS</span><b id="phase-state">READY</b></div></section>
-<section class="panel"><div class="panel-head">WALLET FLOW · PREVIEW <span>03</span></div><div class="wallet-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-6v5h6"/><circle cx="17" cy="14.5" r=".6"/></svg><span>You’re in control.</span></div><p class="panel-copy">Solana wallet connection is not active in this preview. No wallet prompts or storage transactions are triggered.</p><button class="wallet-link" type="button" disabled aria-disabled="true">Wallet integration in progress</button></section>
+<div class="panel-row"><span>PROVIDER</span><b>VYDRIA</b></div><div class="panel-row"><span>STORAGE</span><b>OFF-CHAIN</b></div></section>
+<section class="panel"><div class="panel-head">INTEGRITY FLOW · PREVIEW <span>02</span></div><div class="large-number" id="integrity">SHA-256 <small>ENCRYPTED FILE</small></div><div class="large-number integrity-proof">Memo <small>OPTIONAL PROOF</small></div><div id="load-bar"></div><div class="panel-row"><span id="phase-label">CONTENT ADDRESS</span><b id="phase-state">READY</b></div></section>
+<section class="panel"><div class="panel-head">WALLET FLOW · PREVIEW <span>03</span></div><div class="wallet-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 5h-6v5h6"/><circle cx="17" cy="14.5" r=".6"/></svg><span>You’re in control.</span></div><p class="panel-copy">Sign in with your Solana wallet. Only publishing a proof requires a network fee.</p><a class="wallet-link" href="/app" target="_top">Open Drive ↗</a></section>
 </aside>
-<div id="file-preview" class="file-preview" hidden><div class="preview-paper"><img src="/vydria-mark.svg" alt="VYDRIA mark"></div><div id="finish-action" hidden><button class="primary workspace" aria-haspopup="dialog" aria-controls="how">Coming soon</button></div></div>
+<div id="file-preview" class="file-preview" hidden><div class="preview-paper"><img src="/vydria-mark.svg" alt="VYDRIA mark"></div><div id="finish-action" hidden><a class="primary workspace" href="/app" target="_top">Open Drive</a></div></div>
 <section class="status"><h2 id="mode">Illustrative storage flow</h2><p id="detail">This animation is a concept preview, not a live file workspace.</p></section>
 <section class="tour" aria-label="Illustrative storage flow, not connected to a live provider"><div class="tour-top"><span><i class="dot"></i>ILLUSTRATIVE FLOW · NOT LIVE STORAGE</span></div><div class="tour-controls"><input aria-label="Tour playhead" id="timeline" class="rail" type="range" min="0" max="39" value="0" step="0.01"></div><div class="steps"><button data-time="0" class="active">01 BROWSER</button><button data-time="5">02 ENCRYPT</button><button data-time="7.5">03 UPLOAD</button><button data-time="10">04 STORE</button><button data-time="20">05 VERIFY</button><button data-time="25">06 FETCH</button></div></section>
 <div class="fallback" id="fallback" hidden><img src="/vydria-mark.svg" alt=""><a href="#how-it-works">Explore the file journey ↓</a><span>The interactive 3D view requires WebGL.</span></div>
@@ -235,37 +240,30 @@ body:has(#how[open]){overflow:hidden}
   <div class="wrap">
     <span class="kicker">01 &nbsp; / &nbsp; How it works</span>
     <h2 id="guide-title">From upload to retrieval.</h2>
-    <p class="lede">The planned workflow for your files on VYDRIA.</p>
+    <p class="lede">Your wallet identifies you. Your passphrase unlocks your files.</p>
     <ol class="journey">
       <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wallet" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div><span class="number">01</span><h3>Connect your wallet</h3><p>Choose a Solana wallet in your browser. Review the permissions before signing in to your workspace.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-lock lucide-file-lock-2" aria-hidden="true"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 17v-2a2 2 0 0 0-4 0v2"></path><rect width="8" height="5" x="3" y="17" rx="1"></rect></svg></div><span class="number">02</span><h3>Encrypt on your device</h3><p>Your browser will encrypt the file before sending it to storage. Key recovery must work on a second device before uploads open.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-upload lucide-upload-cloud" aria-hidden="true"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></svg></div><span class="number">03</span><h3>Store the encrypted file</h3><p>Review the storage cost and retention period before confirming. The storage provider will receive the encrypted file.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check-corner lucide-file-check-2" aria-hidden="true"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m14 20 2 2 4-4"></path></svg></div><span class="number">04</span><h3>Verify and retrieve</h3><p>VYDRIA will check the downloaded data against the original fingerprint, then decrypt the file locally.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-lock lucide-file-lock-2" aria-hidden="true"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 17v-2a2 2 0 0 0-4 0v2"></path><rect width="8" height="5" x="3" y="17" rx="1"></rect></svg></div><span class="number">02</span><h3>Encrypt on your device</h3><p>Set a vault passphrase and keep it safe. Your browser encrypts each file and its name before upload.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-upload lucide-upload-cloud" aria-hidden="true"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></svg></div><span class="number">03</span><h3>Store the encrypted file</h3><p>VYDRIA stores encrypted data on its server. You can publish a fingerprint on Solana Mainnet for a network fee.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check-corner lucide-file-check-2" aria-hidden="true"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m14 20 2 2 4-4"></path></svg></div><span class="number">04</span><h3>Verify and retrieve</h3><p>VYDRIA checks the downloaded data against the original fingerprint, then decrypts the file locally.</p></li>
     </ol>
   </div>
 </section>
 <section class="guide" id="roadmap" aria-labelledby="road-title">
   <div class="wrap">
     <div><span class="kicker">02 &nbsp; / &nbsp; Roadmap</span>
-      <h2 id="road-title">The path to <br>Solana.</h2>
+      <h2 id="road-title">Where we’re <br>going.</h2>
       <a class="technical" href="https://github.com/coki101/VYDRIA/blob/feat/vydria-solana-render-foundation/docs/SOLANA_MIGRATION.md" target="_blank" rel="noopener">Technical plan <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
     </div>
     <ol class="milestones">
-      <li><span class="number">Available</span><h3>Interactive preview</h3><p>Explore the proposed file journey and check the public token configuration.</p></li>
-      <li><span class="number">In progress</span><h3>Storage provider evaluation</h3><p>Compare storage costs, retrieval, retention and deletion policies. Verify what each provider can guarantee.</p></li>
-      <li><span class="number">Planned</span><h3>Solana Devnet workspace</h3><p>Connect a wallet, encrypt a file, upload it and recover it on a second device. Test interrupted transfers and failed downloads.</p></li>
-      <li><span class="number">Planned</span><h3>Public access</h3><p>Open the workspace after security and recovery checks. Publish storage terms and supported sharing controls before launch.</p></li>
-    </ol>
+      <li><span class="number">Built</span><h3>Solana sign-in</h3><p>Verify wallet ownership with a one-time message. No spending permissions are required.</p></li>
+<li><span class="number">Built</span><h3>Encrypted drive</h3><p>Manage files and folders, create 24-hour links and optionally publish file fingerprints on Mainnet.</p></li>
+<li><span class="number">Next</span><h3>Recovery and security review</h3><p>Validate recovery across devices and review storage limits and key management.</p></li>
+<li><span class="number">Research</span><h3>Decentralized storage</h3><p>Evaluate providers for availability, cost, retention and deletion before moving encrypted files.</p></li></ol>
   </div>
 </section>
 <footer class="endbar"><span>VYDRIA</span><a href="#home">Back to top <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer>
-<dialog id="how" aria-labelledby="how-title">
-  <button id="close-how" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
-  <span class="kicker">Solana workspace</span>
-  <h2 id="how-title">Coming soon</h2>
-  <p>This is where you’ll open your Solana workspace. Wallet connections and file uploads will become available after storage and key recovery checks on Devnet.</p>
-  <a class="technical" href="#roadmap">View roadmap <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a>
-</dialog>
+
 <script>
 function setLandingTheme(theme) {
   if(theme!=='light'&&theme!=='dark')return;
@@ -281,9 +279,6 @@ document.getElementById('theme-toggle').onclick=()=>{
   if(parent!==window)parent.postMessage('toggle-theme',location.origin);
   else {const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';setLandingTheme(theme);try{localStorage.setItem('vydria-theme',theme);}catch{}}
 };
-const workspace = document.getElementById('how');
-document.querySelectorAll('.workspace').forEach(button => button.onclick = () => workspace.showModal());
-workspace.querySelector('a').onclick = document.getElementById('close-how').onclick = () => workspace.close();
 const navigation = document.querySelectorAll('.nav a[href^="#"]');
 function updateNavigation(){
   const active = [...navigation].reverse().find(link => document.querySelector(link.hash).getBoundingClientRect().top <= innerHeight * .42);
@@ -511,8 +506,8 @@ try {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t=reduced?2:0,last=performance.now(),section=-1,yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,scrubbing=false,carryingLaunch=false,zoom=1,targetZoom=1;
   const rail=$('timeline');
-  const modes=['Preview the workspace','Encrypt locally','Prepare an upload','Select a storage provider','Verify availability','Retrieve and decrypt'];
-  const details=['This is an illustrative preview; no file workspace is connected.','Future uploads require client-side encryption and a verified recovery path.','Uploads stay disabled until a provider is selected and tested.','Provider availability and retention terms must be shown before upload.','Availability and deletion status must use evidence from the selected provider.','Downloads will open only after retrieval and decryption tests pass.'];
+  const modes=['Preview the workspace','Encrypt locally','Prepare an upload','Store encrypted data','Verify availability','Retrieve and decrypt'];
+  const details=['Choose a file or folder in your browser.','Encrypt file contents and paths on your device.','Transfer only encrypted bytes to VYDRIA.','Encrypted files stay off-chain. The nodes illustrate a storage model.','Optionally publish the encrypted file fingerprint on Solana.','Check the fingerprint and decrypt the file locally.'];
   // The rail shows label-space progress: step starts (playhead 0,5,7.5,10,20,25) are unevenly
   // spaced, so a piecewise map lands the dot on each step's measured label center as it begins.
   // The dot reaches the rail end as the fetch completes (playhead 30), then rests there.
@@ -706,7 +701,7 @@ try {
   const toSeconds=value=>value<5?value*arrivalSeconds/5:value<10?arrivalSeconds+(value-5)*uploadSeconds/5:value<20?storageStart+(value-10)*storeSeconds/10:value<30?verificationStart+(value-20)*8/15:finishStart+(value-30)/3;
   const toPlayhead=seconds=>seconds<arrivalSeconds?seconds*5/arrivalSeconds:seconds<storageStart?5+(seconds-arrivalSeconds)*5/uploadSeconds:seconds<verificationStart?10+(seconds-storageStart)*10/storeSeconds:seconds<finishStart?20+(seconds-verificationStart)*15/8:30+(seconds-finishStart)*3;
   document.addEventListener('visibilitychange',()=>{last=performance.now();});
-  function frame(now){const dt=(now-last)/1000;last=now;if(scrollY>=canvas.parentElement.offsetHeight||document.hidden){requestAnimationFrame(frame);return}if(!reduced&&!scrubbing&&!document.hidden&&!$('how').open){const next=toSeconds(t)+dt;if(next>=loopSeconds)carryingLaunch=true;t=toPlayhead(next%loopSeconds);}pose(Math.min(t,30),Math.min(dt,.05));requestAnimationFrame(frame);}
+  function frame(now){const dt=(now-last)/1000;last=now;if(scrollY>=canvas.parentElement.offsetHeight||document.hidden){requestAnimationFrame(frame);return}if(!reduced&&!scrubbing&&!document.hidden){const next=toSeconds(t)+dt;if(next>=loopSeconds)carryingLaunch=true;t=toPlayhead(next%loopSeconds);}pose(Math.min(t,30),Math.min(dt,.05));requestAnimationFrame(frame);}
   requestAnimationFrame(frame);
 } catch(error) {
   $('fallback').hidden=false;
@@ -719,12 +714,9 @@ try {
 <script>
 (() => {
   const value = document.getElementById('token-ca-value');
-  const status = document.getElementById('token-ca-status');
-  const network = document.getElementById('token-ca-network');
-  const caption = document.getElementById('token-ca-caption');
   const copy = document.getElementById('token-ca-copy');
   const explorer = document.getElementById('token-ca-explorer');
-  if (!value || !status || !network || !caption || !copy || !explorer) return;
+  if (!value || !copy || !explorer) return;
 
   fetch('/api/public-config', { headers: { accept: 'application/json' }, cache: 'no-store' })
     .then((response) => {
@@ -733,25 +725,21 @@ try {
     })
     .then((config) => {
       const token = config.token || {};
-      network.textContent = config.cluster === 'devnet' ? 'SOLANA DEVNET' : 'SOLANA MAINNET';
+      if (config.cluster !== 'mainnet-beta') throw new Error('Wrong cluster');
       if (!token.mintAddress) {
-        value.textContent = 'Not published';
-        status.textContent = 'NOT CONFIGURED';
-        caption.textContent = 'The token mint address has not been published.';
+        value.textContent = 'Contract address not published';
         return;
       }
+      if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(token.mintAddress)) throw new Error('Invalid mint');
       value.textContent = token.mintAddress;
-      status.textContent = 'VERIFIED SPL MINT';
-      caption.textContent = 'Decimals: ' + token.decimals + ' · Public Solana token mint';
-      explorer.href = token.explorerUrl;
+      explorer.href = 'https://solscan.io/token/' + token.mintAddress;
       explorer.hidden = false;
       copy.disabled = false;
       copy.dataset.address = token.mintAddress;
     })
     .catch(() => {
       value.textContent = 'Unable to load contract address';
-      status.textContent = 'API UNAVAILABLE';
-      caption.textContent = 'The public configuration service did not respond.';
+
     });
 
   copy.addEventListener('click', async () => {
@@ -762,7 +750,7 @@ try {
       copy.textContent = 'Copied';
       setTimeout(() => { copy.textContent = 'Copy CA'; }, 1400);
     } catch {
-      copy.textContent = 'Copy unavailable';
+      const range=document.createRange();range.selectNodeContents(value);getSelection().removeAllRanges();getSelection().addRange(range);copy.textContent='Selected';setTimeout(()=>{copy.textContent='Copy CA'},1500);
     }
   });
 })();

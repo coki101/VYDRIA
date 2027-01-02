@@ -223,8 +223,7 @@ it('refuses an upload whose encrypted, wrapped bytes exceed the 200 MB limit', a
   // the upload-size guard with a length-only sentinel instead of allocating a
   // ~200 MB random file and materializing several CAR/envelope copies.
   const oversizedCarBytes = new Proxy(new Uint8Array(), {
-    get: (target, property) =>
-      property === 'length' ? MAX_FILE_SIZE + 1 : Reflect.get(target, property, target),
+    get: (target, property) => (property === 'length' ? MAX_FILE_SIZE + 1 : Reflect.get(target, property, target)),
   })
   createCarFromFileMock.mockResolvedValueOnce({
     rootCid: baseCar.rootCid,

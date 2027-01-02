@@ -19,6 +19,7 @@ await rm(output, { recursive: true, force: true })
 await mkdir(join(output, 'server'), { recursive: true })
 await cp(dist, join(output, 'dist'), { recursive: true })
 await cp(join(projectRoot, 'server', 'index.mjs'), join(output, 'server', 'index.mjs'))
+await cp(join(projectRoot, 'server', 'drive.mjs'), join(output, 'server', 'drive.mjs'))
 await writeFile(join(output, 'app.js'), "import './server/index.mjs'\n")
 await writeFile(
   join(output, 'package.json'),
@@ -27,7 +28,7 @@ await writeFile(
       name: 'vydria-namecheap',
       private: true,
       type: 'module',
-      engines: { node: '>=22' },
+      engines: { node: '>=22.13' },
       scripts: { start: 'node app.js' },
     },
     null,

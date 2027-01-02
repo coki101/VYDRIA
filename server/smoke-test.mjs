@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
+import { generateKeyPairSync, sign } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import bs58 from 'bs58'
 
 const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 const ADMIN_KEY = 'vydria-test-admin-key'
@@ -24,6 +26,8 @@ async function freePort() {
   return port
 }
 
+let mainnet = true
+let receipt = null
 const rpcServer = createServer(async (req, res) => {
   let payload = {}
   try {
@@ -40,11 +44,17 @@ const rpcServer = createServer(async (req, res) => {
     return
   }
   const result =
-    payload.method === 'getAccountInfo'
-      ? { value: { owner: TOKEN_PROGRAM, executable: false, data: ['', 'base64'] } }
-      : payload.method === 'getTokenSupply'
-        ? { value: { amount: '1000000000', decimals: 9, uiAmountString: '1' } }
-        : null
+    payload.method === 'getGenesisHash'
+      ? mainnet
+        ? '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
+        : 'other'
+      : payload.method === 'getTransaction'
+        ? receipt
+        : payload.method === 'getAccountInfo'
+          ? { value: { owner: TOKEN_PROGRAM, executable: false, data: ['', 'base64'] } }
+          : payload.method === 'getTokenSupply'
+            ? { value: { amount: '1000000000', decimals: 9, uiAmountString: '1' } }
+            : null
   res.writeHead(200, { 'content-type': 'application/json' })
   res.end(JSON.stringify({ jsonrpc: '2.0', id: payload.id, result }))
 })
@@ -58,8 +68,8 @@ const app = spawn(process.execPath, [new URL('./index.mjs', import.meta.url).pat
     PORT: String(appPort),
     DATA_DIR: dataDir,
     ADMIN_API_KEY: ADMIN_KEY,
-    SOLANA_CLUSTER: 'devnet',
-    SOLANA_RPC_URL: `http://127.0.0.1:${rpcPort}`,
+
+    SOLANA_MAINNET_RPC_URL: `http://127.0.0.1:${rpcPort}`,
   },
   stdio: 'ignore',
 })
@@ -106,7 +116,7 @@ try {
   const saved = await savedResponse.json()
   assert.equal(saved.token.mintAddress, MINT)
   assert.equal(saved.token.decimals, 9)
-  assert.match(saved.token.explorerUrl, /cluster=devnet/)
+  assert.equal(saved.token.explorerUrl, `https://solscan.io/token/${MINT}`)
 
   const publicConfig = await fetch(`${base}/api/public-config`).then((r) => r.json())
   assert.equal(publicConfig.token.mintAddress, MINT)
@@ -124,6 +134,64 @@ try {
   const after = await fetch(`${base}/api/public-config`).then((r) => r.json())
   assert.equal(after.token.configured, false)
 
+  assert.equal(before.cluster, 'mainnet-beta')
+  const call = (path, method, token, body, headers = {}) =>
+    fetch(`${base}/api/drive/${path}`, {
+      method,
+      headers: { origin: base, authorization: `Bearer ${token}`, ...headers },
+      body: Buffer.isBuffer(body) ? body : JSON.stringify(body),
+    })
+  const open = async () => {
+    const pair = generateKeyPairSync('ed25519')
+    const owner = bs58.encode(pair.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32))
+    const { nonce, message } = await (await call('challenge', 'POST', '', { owner })).json()
+    const signature = sign(null, Buffer.from(message), pair.privateKey).toString('base64')
+    const session = await (await call('login', 'POST', '', { nonce, signature })).json()
+    assert.equal(session.owner, owner)
+    assert.equal((await call('login', 'POST', '', { nonce, signature })).status, 401)
+    return session
+  }
+  assert.equal((await call('files')).status, 401)
+  const a = await open(),
+    b = await open()
+  const wrong = await (await call('challenge', 'POST', '', { owner: a.owner })).json()
+  assert.equal((await call('login', 'POST', '', { nonce: wrong.nonce, signature: 'invalid' })).status, 401)
+  const upload = await call('files', 'POST', a.token, Buffer.alloc(100), { 'x-vydria-meta': 'A'.repeat(100) })
+  assert.equal(upload.status, 200)
+  const file = await upload.json()
+  const path = `files/${file.id}`
+  assert.equal((await call(path, 'GET', b.token)).status, 404)
+  assert.equal((await call(path, 'DELETE', b.token)).status, 404)
+  assert.equal((await call(path, 'GET', a.token)).status, 200)
+  const share = await (await call(`${path}/share`, 'POST', a.token)).json()
+  assert.equal((await call(`shared/${share.token}`)).status, 200)
+  await call(`${path}/share`, 'DELETE', a.token)
+  assert.equal((await call(`shared/${share.token}`)).status, 404)
+  const signature = '2'.repeat(87)
+  const proof = () => call(`${path}/proof`, 'POST', a.token, { signature })
+  mainnet = false
+  assert.equal((await proof()).status, 503)
+  mainnet = true
+  assert.equal((await proof()).status, 409)
+  receipt = {
+    meta: { err: null },
+    transaction: {
+      signatures: [signature],
+      message: {
+        accountKeys: [{ signer: true, pubkey: b.owner }],
+        instructions: [
+          { programId: 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr', parsed: `VYDRIA:sha256:${file.hash}` },
+        ],
+      },
+    },
+  }
+  assert.equal((await proof()).status, 400)
+  receipt.transaction.message.accountKeys[0].pubkey = a.owner
+  assert.equal((await proof()).status, 200)
+  assert.equal((await call(path, 'DELETE', a.token)).status, 200)
+  assert.equal((await call(path, 'GET', a.token)).status, 404)
+  await call('logout', 'POST', a.token)
+  assert.equal((await call('files', 'GET', a.token)).status, 401)
   console.log('VYDRIA API smoke tests passed.')
 } finally {
   app.kill('SIGTERM')
