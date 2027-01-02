@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ProviderLink } from './provider-link.tsx'
 
@@ -30,7 +30,7 @@ it('shows a retry action after a failed lookup and resolves it after retry', asy
 
   const retry = await screen.findByRole('button', { name: 'Provider · retry' })
   expect(retry.getAttribute('title')).toBe('Unable to load provider address. Click to retry.')
-  retry.click()
+  fireEvent.click(retry)
 
   const link = await screen.findByRole('link', { name: 'Provider' })
   expect(link.getAttribute('href')).toBe('https://pdp.filecoin.cloud/mainnet/providers/0x1234')
