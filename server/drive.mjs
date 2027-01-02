@@ -2,6 +2,7 @@ import { createHash, randomBytes, verify } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { sales } from './sales.mjs'
 
 const genesis = '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
 const memoProgram = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'
@@ -26,6 +27,7 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
     CREATE INDEX IF NOT EXISTS files_by_owner ON files(owner);`)
   const run = (sql, ...args) => db.prepare(sql).run(...args)
   const get = (sql, ...args) => db.prepare(sql).get(...args)
+  const handleSale = sales({ dataDir, db, get, run, rpc, publicKey, mainnet: assertMainnet })
   const limits = new Map()
   let active = 0
   return async (req, res, url) => {
@@ -54,7 +56,12 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
       )
     }
     if (path === 'challenge' && method === 'POST') {
-      const { owner } = await body()
+      const { owner, device } = await body()
+      check(
+        device === undefined || (typeof device === 'string' && /^[0-9a-f]{64}$/.test(device)),
+        400,
+        'Invalid device fingerprint.'
+      )
       check(publicKey(owner), 400, 'Invalid Solana address.')
       const ip = req.socket.remoteAddress
       for (const [key, v] of limits) if (v.until < now) limits.delete(key)
@@ -70,6 +77,7 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
         owner,
         '',
         'Sign in to VYDRIA. No transaction or spending permission.',
+        ...(device ? ['Purchase device: ' + device] : []),
         '',
         `URI: ${req.headers.origin}/app`,
         'Version: 1',
@@ -98,6 +106,8 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
       check(verify(null, Buffer.from(row.message), key, Buffer.from(signature, 'base64')), 401, 'Signature rejected.')
       const token = random()
       run('INSERT INTO sessions VALUES(?,?,?)', digest(token), row.owner, now + 3600000)
+      const device = row.message.match(/^Purchase device: ([0-9a-f]{64})$/m)?.[1]
+      if (device) run('INSERT INTO devices VALUES(?,?)', digest(token), device)
       return json({ token, owner: row.owner, expires: now + 3600000 })
     }
     if (method === 'GET' && /^shared\/[a-f0-9]{64}$/.test(path)) {
@@ -107,6 +117,8 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
     const auth = get('SELECT owner FROM sessions WHERE id=? AND expires>?', session, now)
     check(auth, 401, 'Session expired. Sign in again.')
     const { owner } = auth
+    if (path.startsWith('sell/') || path.startsWith('buy/'))
+      return handleSale({ path, method, owner, session, body, json, binary })
     if (path === 'logout' && method === 'POST') {
       run('DELETE FROM sessions WHERE id=?', session)
       return json({ ok: true })
@@ -172,10 +184,25 @@ export function createDrive({ dataDir, rpc, publicKey, sendJson, readBody }) {
     check(file, 404, 'File unavailable.')
     if (!action && method === 'GET') return binary(get('SELECT body FROM files WHERE id=? AND owner=?', id, owner))
     if (!action && method === 'DELETE') {
+      check(
+        !get(
+          'SELECT 1 FROM offers WHERE file=? AND (closed=0 OR EXISTS(SELECT 1 FROM orders WHERE offer=offers.id AND signature IS NOT NULL))',
+          id
+        ),
+        409,
+        'Close paid links first. Files with purchases or pending payments must remain available.'
+      )
+      run('DELETE FROM orders WHERE offer IN (SELECT id FROM offers WHERE file=?)', id)
+      run('DELETE FROM offers WHERE file=?', id)
       run('DELETE FROM files WHERE id=? AND owner=?', id, owner)
       return json({ ok: true })
     }
     if (action === 'share' && ['POST', 'DELETE'].includes(method)) {
+      check(
+        method !== 'POST' || !get('SELECT 1 FROM offers WHERE file=? AND closed=0', id),
+        409,
+        'Close paid links before creating a free share.'
+      )
       const token = method === 'POST' ? random() : null
       run(
         'UPDATE files SET share=?,until=? WHERE owner=? AND id=?',

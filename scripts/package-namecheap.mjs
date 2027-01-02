@@ -36,5 +36,19 @@ await writeFile(
   )}\n`
 )
 
+const { build } = await import('esbuild')
+await cp(join(projectRoot, 'server', 'sales.mjs'), join(output, 'server', 'sales.mjs'))
+await build({
+  entryPoints: [join(projectRoot, 'server', 'transaction.mjs')],
+  platform: 'node',
+  format: 'cjs',
+  bundle: true,
+  minify: true,
+  outfile: join(output, 'server', 'transaction.cjs'),
+})
+await writeFile(
+  join(output, 'server', 'transaction.mjs'),
+  "import sale from './transaction.cjs'\nexport const {payment,treasury,bs58}=sale\n"
+)
 console.log(`Namecheap package ready: ${output}`)
 console.log('Upload the package contents to the cPanel Node.js application root.')

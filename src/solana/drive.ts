@@ -1,4 +1,8 @@
-import type { SolanaSignAndSendTransactionFeature, SolanaSignMessageFeature } from '@solana/wallet-standard-features'
+import type {
+  SolanaSignAndSendTransactionFeature,
+  SolanaSignMessageFeature,
+  SolanaSignTransactionFeature,
+} from '@solana/wallet-standard-features'
 import type { Wallet, WalletAccount } from '@wallet-standard/base'
 import type { StandardConnectFeature, StandardEventsFeature } from '@wallet-standard/features'
 import bs58 from 'bs58'
@@ -9,8 +13,14 @@ export const chain = 'solana:mainnet'
 type Features = StandardConnectFeature &
   StandardEventsFeature &
   SolanaSignMessageFeature &
-  Partial<SolanaSignAndSendTransactionFeature>
-export type Session = { wallet: Wallet; account: WalletAccount; token: string; expires: number }
+  Partial<SolanaSignAndSendTransactionFeature & SolanaSignTransactionFeature>
+export type Session = {
+  wallet: Wallet
+  account: WalletAccount
+  token: string
+  expires: number
+  device?: { privateKey: CryptoKey; spki: string }
+}
 export type Entry = {
   id: string
   meta: string
@@ -46,9 +56,20 @@ export async function signIn(wallet: Wallet): Promise<Session> {
   const account = accounts.find((a) => a.chains.includes(chain) && a.features.includes('solana:signMessage'))
   if (!account) throw new Error('Select a Solana Mainnet account that supports signing messages.')
   const owner = account.address
-  const { message, nonce } = await (await api('challenge', '', 'POST', { owner })).json()
+  const pair =
+    location.pathname === '/buy'
+      ? await crypto.subtle.generateKey(
+          { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+          false,
+          ['encrypt', 'decrypt']
+        )
+      : undefined
+  const spki = pair ? await crypto.subtle.exportKey('spki', pair.publicKey) : undefined
+  const device = spki ? await hashOf(new Uint8Array(spki)) : undefined
+  const { message, nonce } = await (await api('challenge', '', 'POST', { owner, device })).json()
   if (
     !message.startsWith(`${location.host} wants you to sign in with your Solana account:\n${owner}\n`) ||
+    (device && !message.includes('Purchase device: ' + device + '\n')) ||
     !message.includes(`Nonce: ${nonce}`)
   )
     throw new Error('Invalid sign-in challenge.')
@@ -57,7 +78,13 @@ export async function signIn(wallet: Wallet): Promise<Session> {
     await api('login', '', 'POST', { nonce, signature: Buffer.from(signed.signature).toString('base64') })
   ).json()
   if (!wallet.accounts.some((a) => a.address === owner)) throw new Error('Wallet changed. Reconnect.')
-  return { token, expires, account, wallet }
+  return {
+    token,
+    expires,
+    account,
+    wallet,
+    device: pair && spki ? { privateKey: pair.privateKey, spki: Buffer.from(spki).toString('base64') } : undefined,
+  }
 }
 export async function publish(session: Session, item: Item) {
   const sender = features(session.wallet)['solana:signAndSendTransaction']
@@ -91,17 +118,17 @@ export async function vaultKey(passphrase: string, owner: string) {
     ['encrypt', 'decrypt']
   )
 }
-async function seal(key: CryptoKey, bytes: Uint8Array<ArrayBuffer>) {
+export async function seal(key: CryptoKey, bytes: Uint8Array<ArrayBuffer>) {
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)
   return new Uint8Array(await new Blob([iv, encrypted]).arrayBuffer())
 }
-async function open(key: CryptoKey, bytes: Uint8Array<ArrayBuffer>) {
+export async function open(key: CryptoKey, bytes: Uint8Array<ArrayBuffer>) {
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12))
 }
-const fileKey = (encoded: string) =>
+export const fileKey = (encoded: string) =>
   crypto.subtle.importKey('raw', new Uint8Array(Buffer.from(encoded, 'hex')), 'AES-GCM', false, ['encrypt', 'decrypt'])
-const hashOf = async (bytes: Uint8Array<ArrayBuffer>) =>
+export const hashOf = async (bytes: Uint8Array<ArrayBuffer>) =>
   Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex')
 export async function storeFile(token: string, master: CryptoKey, file: File, name: string) {
   if (utf8.encode(name).length > 1024) throw new Error('File path is too long.')

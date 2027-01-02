@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { generateKeyPairSync, sign } from 'node:crypto'
+import { createHash, generateKeyPairSync, privateDecrypt, sign } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { PublicKey, Transaction } from '@solana/web3.js'
 import bs58 from 'bs58'
+import { payment, treasury } from './transaction.mjs'
 
 const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 const ADMIN_KEY = 'vydria-test-admin-key'
@@ -28,6 +30,8 @@ async function freePort() {
 
 let mainnet = true
 let receipt = null
+let paymentStatus = null
+let broadcasts = 0
 const rpcServer = createServer(async (req, res) => {
   let payload = {}
   try {
@@ -43,18 +47,36 @@ const rpcServer = createServer(async (req, res) => {
     res.writeHead(400).end()
     return
   }
+  if (payload.method === 'sendTransaction') {
+    const tx = Transaction.from(Buffer.from(payload.params[0], 'base64'))
+    assert.ok(tx.verifySignatures())
+    assert.equal(tx.instructions.length, 5)
+    assert.equal(tx.instructions[2].keys[2].pubkey.toBase58(), treasury)
+    assert.equal(tx.instructions[1].data.readBigUInt64LE(1), 19000000n)
+    assert.equal(tx.instructions[3].data.readBigUInt64LE(1), 1000000n)
+    assert.equal(tx.instructions[1].keys[1].pubkey.toBase58(), 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')
+    broadcasts++
+  }
   const result =
-    payload.method === 'getGenesisHash'
-      ? mainnet
-        ? '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
-        : 'other'
-      : payload.method === 'getTransaction'
-        ? receipt
-        : payload.method === 'getAccountInfo'
-          ? { value: { owner: TOKEN_PROGRAM, executable: false, data: ['', 'base64'] } }
-          : payload.method === 'getTokenSupply'
-            ? { value: { amount: '1000000000', decimals: 9, uiAmountString: '1' } }
-            : null
+    payload.method === 'simulateTransaction'
+      ? { value: { err: null } }
+      : payload.method === 'getLatestBlockhash'
+        ? { value: { blockhash: PublicKey.default.toString(), lastValidBlockHeight: 200 } }
+        : payload.method === 'getBlockHeight'
+          ? 100
+          : payload.method === 'getSignatureStatuses'
+            ? { value: [paymentStatus] }
+            : payload.method === 'getGenesisHash'
+              ? mainnet
+                ? '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
+                : 'other'
+              : payload.method === 'getTransaction'
+                ? receipt
+                : payload.method === 'getAccountInfo'
+                  ? { value: { owner: TOKEN_PROGRAM, executable: false, data: ['', 'base64'] } }
+                  : payload.method === 'getTokenSupply'
+                    ? { value: { amount: '1000000000', decimals: 9, uiAmountString: '1' } }
+                    : null
   res.writeHead(200, { 'content-type': 'application/json' })
   res.end(JSON.stringify({ jsonrpc: '2.0', id: payload.id, result }))
 })
@@ -141,15 +163,19 @@ try {
       headers: { origin: base, authorization: `Bearer ${token}`, ...headers },
       body: Buffer.isBuffer(body) ? body : JSON.stringify(body),
     })
+  const browser = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const device = browser.publicKey.export({ type: 'spki', format: 'der' })
   const open = async () => {
     const pair = generateKeyPairSync('ed25519')
     const owner = bs58.encode(pair.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32))
-    const { nonce, message } = await (await call('challenge', 'POST', '', { owner })).json()
+    const { nonce, message } = await (
+      await call('challenge', 'POST', '', { owner, device: createHash('sha256').update(device).digest('hex') })
+    ).json()
     const signature = sign(null, Buffer.from(message), pair.privateKey).toString('base64')
     const session = await (await call('login', 'POST', '', { nonce, signature })).json()
     assert.equal(session.owner, owner)
     assert.equal((await call('login', 'POST', '', { nonce, signature })).status, 401)
-    return session
+    return { ...session, key: pair.privateKey }
   }
   assert.equal((await call('files')).status, 401)
   const a = await open(),
@@ -190,6 +216,80 @@ try {
   assert.equal((await proof()).status, 200)
   assert.equal((await call(path, 'DELETE', a.token)).status, 200)
   assert.equal((await call(path, 'GET', a.token)).status, 404)
+  const c = await open()
+  const saleFile = await (
+    await call('files', 'POST', a.token, Buffer.alloc(100), { 'x-vydria-meta': 'A'.repeat(100) })
+  ).json()
+  const sell = 'sell/' + saleFile.id
+  const listing = {
+    title: 'file.txt',
+    license: 'Single use',
+    ends: null,
+    cap: 1,
+    allowed: null,
+    link: 'a'.repeat(64),
+    cents: 2000,
+    wrapped: Buffer.alloc(60, 4).toString('base64'),
+    vault: Buffer.alloc(60, 1).toString('base64'),
+  }
+  const buy = 'buy/' + listing.link
+  assert.equal((await call(sell, 'POST', b.token, listing)).status, 404)
+  for (const bad of [{ cents: 0 }, { cap: -1 }, { ends: 1 }, { cents: 1.2 }, { wrapped: 'x' }])
+    assert.equal((await call(sell, 'POST', a.token, { ...listing, ...bad })).status, 400)
+  assert.equal((await call(sell, 'POST', a.token, { ...listing, link: 'b'.repeat(64), allowed: b.owner })).status, 200)
+  assert.equal((await call('buy/' + 'b'.repeat(64), 'GET', c.token)).status, 403)
+  assert.equal((await call(sell, 'POST', a.token, listing)).status, 200)
+  assert.equal((await call('files/' + saleFile.id + '/share', 'POST', a.token)).status, 409)
+  assert.equal((await call(buy + '/order', 'POST', a.token)).status, 403)
+  assert.equal((await call(buy + '/file', 'GET', b.token)).status, 403)
+  assert.equal((await call(buy + '/key', 'POST', b.token)).status, 403)
+  const detail = await (await call(buy, 'GET', b.token)).json()
+  assert.equal(detail.wrapped, undefined)
+  assert.equal(detail.vault, undefined)
+  const quote = await (await call(buy + '/order', 'POST', b.token)).json()
+  const other = await (await call(buy + '/order', 'POST', c.token)).json()
+  const pay = (user, q, cents) =>
+    call(buy + '/pay', 'POST', user.token, {
+      order: q.order,
+      signed: sign(
+        null,
+        payment({ ...q, cents, buyer: user.owner, seller: a.owner }).serializeMessage(),
+        user.key
+      ).toString('base64'),
+    })
+  assert.equal((await pay(b, quote, 100)).status, 400)
+  assert.equal(broadcasts, 0)
+  assert.equal((await pay(b, quote, 2000)).status, 200)
+  assert.equal((await pay(b, quote, 2000)).status, 409)
+  assert.equal((await pay(c, other, 2000)).status, 409)
+  assert.equal(broadcasts, 1)
+  assert.equal((await call(buy + '/key', 'POST', b.token)).status, 403)
+  const settle = () => call(buy + '/verify', 'POST', b.token)
+  paymentStatus = { confirmationStatus: 'confirmed', err: null }
+  assert.equal((await (await settle()).json()).paid, false)
+  paymentStatus.confirmationStatus = 'finalized'
+  mainnet = false
+  assert.equal((await settle()).status, 503)
+  mainnet = true
+  assert.equal((await (await settle()).json()).paid, true)
+  assert.equal((await (await settle()).json()).paid, true)
+  assert.equal((await call(buy, 'DELETE', a.token)).status, 200)
+  assert.equal((await call('buy/' + 'b'.repeat(64), 'DELETE', a.token)).status, 200)
+  assert.equal((await call('files/' + saleFile.id, 'DELETE', a.token)).status, 409)
+  assert.equal((await call(buy + '/file', 'GET', b.token)).status, 200)
+  assert.equal((await call(buy + '/file', 'GET', c.token)).status, 403)
+  const getKey = (u, d) => call(buy + '/key', 'POST', u.token, { device: d.toString('base64') })
+  assert.equal((await getKey(c, device)).status, 403)
+  assert.equal((await getKey(b, Buffer.alloc(294))).status, 403)
+  const res = await (await getKey(b, device)).json()
+  assert.equal(
+    privateDecrypt(
+      { key: browser.privateKey, oaepHash: 'sha256', oaepLabel: Buffer.from(listing.link) },
+      Buffer.from(res.envelope, 'base64')
+    ).toString('base64'),
+    listing.wrapped
+  )
+  assert.equal((await (await call(sell, 'GET', a.token)).json()).find((s) => s.id === listing.link).sold, 1)
   await call('logout', 'POST', a.token)
   assert.equal((await call('files', 'GET', a.token)).status, 401)
   console.log('VYDRIA API smoke tests passed.')

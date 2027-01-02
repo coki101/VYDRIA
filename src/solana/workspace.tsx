@@ -15,6 +15,7 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  Tag,
   Trash2,
   Unlink,
   Wallet,
@@ -44,6 +45,8 @@ import {
   unlock,
   vaultKey,
 } from './drive.ts'
+
+import { Checkout, Sell } from './sales.tsx'
 
 const registry = getWallets()
 const maxSize = 10 * 1024 ** 2
@@ -159,12 +162,16 @@ export default function Workspace() {
       {location.pathname === '/share' ? (
         <Shared />
       ) : session ? (
-        <Drive session={session} />
+        location.pathname === '/buy' ? (
+          <Checkout key={session.account.address} session={session} />
+        ) : (
+          <Drive session={session} />
+        )
       ) : (
         <section className={card}>
           <Wallet className="text-accent" size={34} />
           <p className="text-xs font-semibold tracking-widest text-accent">SOLANA MAINNET</p>
-          <h1 className={title}>Open your drive</h1>
+          <h1 className={title}>{location.pathname === '/buy' ? 'Sign in to view this offer' : 'Open your drive'}</h1>
           <p className={muted}>
             Sign a message to verify your wallet. Signing in costs no SOL and grants no spending permission. Your vault
             passphrase stays on this device.
@@ -204,6 +211,7 @@ export default function Workspace() {
   )
 }
 function Drive({ session }: { session: Session }) {
+  const [selling, setSelling] = useState<Item>()
   const [preview, setPreview] = useState<{ name: string; image?: string; text?: string }>()
   useEffect(
     () => () => {
@@ -582,6 +590,16 @@ function Drive({ session }: { session: Session }) {
                         <Download size={18} />
                       </button>
                       <button
+                        aria-label="Pay to Unlock"
+                        className={action}
+                        disabled={busy}
+                        onClick={() => setSelling(item)}
+                        title="Pay to Unlock"
+                        type="button"
+                      >
+                        <Tag size={18} />
+                      </button>
+                      <button
                         aria-label="Share"
                         className={action}
                         disabled={busy}
@@ -704,6 +722,16 @@ function Drive({ session }: { session: Session }) {
           </Button>
         </Root>
       </SidePanel>
+      {selling && (
+        <SidePanel
+          description="Sell access to this file on Solana Mainnet."
+          onOpenChange={() => setSelling(undefined)}
+          open
+          title="Pay to Unlock"
+        >
+          <Sell item={selling} master={master} token={token} />
+        </SidePanel>
+      )}
       <SidePanel
         description={preview?.name || ''}
         onOpenChange={() => setPreview(undefined)}
