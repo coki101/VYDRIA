@@ -201,6 +201,30 @@ body:has(#how[open]){overflow:hidden}
 .hero .intro{max-width:365px;text-wrap:pretty}
 @media(min-width:821px) and (max-width:1000px){.hero .hero-actions{gap:12px}.hero-actions a{font-size:14px}.hero-actions .primary{padding:10px 13px}.hero .intro{font-size:18px}}
 @media(max-width:380px){.hero .hero-actions{gap:12px}.hero-actions a{font-size:14px}.hero-actions .primary{padding:10px 12px}}
+
+.guide h2 span,.hero .launch-note b{color:var(--accent)}
+.hero .launch-note b{font-weight:600}
+.sale{display:grid;grid-template-columns:1.16fr 1fr;gap:6%;margin-top:64px;border-top:1px solid var(--line);padding-top:58px;align-items:center}
+.sale h3{font-size:clamp(25px,2.4vw,36px);margin:14px 0}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.products button{display:flex;align-items:center;gap:11px;text-align:left;background:transparent;color:var(--ink);border:1px solid var(--line);padding:13px;border-radius:12px;font-size:15px;line-height:1.3}
+.products svg{flex:none;color:var(--accent)}
+.products button:hover,.products button[aria-pressed=true]{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,transparent)}
+.receipt{border-radius:24px;background:#08241c;color:#f5fff9;padding:clamp(22px,3vw,42px);border:1px solid #235640;font-variant-numeric:tabular-nums}
+.receipt-line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:16px}
+.receipt-line:first-child{color:#c1dfd4}
+.receipt>.receipt-line:first-child,.receipt p{font-size:13px;color:#b1cfc3}
+.receipt .number,.proceeds,.unlock svg{color:#6defbd}
+.receipt h3{margin:22px 0 30px}
+#price{display:block;width:100%;margin:12px 0 22px;accent-color:#6defbd;cursor:pointer;height:26px}
+#total{font-weight:600;font-size:22px}
+.proceeds{margin:16px 0 20px;border-top:1px dashed #568674;padding-top:16px}
+#net{font-size:clamp(24px,2.3vw,36px);font-weight:600}
+.unlock{justify-content:flex-start;font-size:15px;margin-bottom:12px}
+#roadmap .lede{max-width:340px}
+@media(max-width:1000px){.sale{grid-template-columns:1fr;gap:28px}.receipt{max-width:590px;width:100%;margin:auto}}
+@media(max-width:600px){.products{gap:7px}.products button{font-size:13px;gap:7px;padding:10px;min-height:54px}.products svg{width:17px}.sale{margin-top:38px;padding-top:36px}.receipt-line{font-size:14px}.receipt{padding:18px}.unlock{font-size:13px}.receipt .number{font-size:10px}}
+@media(max-width:360px){.products{grid-template-columns:1fr}.products button{min-height:44px}}
 </style>
 </head>
 <body>
@@ -223,8 +247,8 @@ body:has(#how[open]){overflow:hidden}
 <div id="home" class="page">
 <canvas id="scene" aria-label="Interactive guide to file encryption, storage and retrieval. Drag to rotate, hold Shift and use the mouse wheel to zoom, or explore the steps below."></canvas>
 
-<main class="hero"><h1>Encrypt first.<br>Share on<br><em>your terms.</em></h1><p class="intro">Sign in with Solana. Encrypt files in your browser and share them with a 24-hour link.</p><div class="hero-actions"><a class="primary" href="/app" target="_top">Open Drive <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a><a href="#how-it-works">How it works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a></div>
-<p class="launch-note">Keep files off-chain. Publish a fingerprint on Solana Mainnet only when you choose.</p>
+<main class="hero"><h1>Your files.<br>Your income.<br><em>Your rules.</em></h1><p class="intro">Store your work privately. Share it on your terms. With Pay to Unlock, you’ll be able to sell it through a single link.</p><div class="hero-actions"><a class="primary" href="/app" target="_top">Open Drive <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a><a href="#how-it-works">How it works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down-right" aria-hidden="true"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></svg></a></div>
+<p class="launch-note"><b>Next up · Pay to Unlock</b><br>Set a price in USDC and get paid on Solana.</p>
 
 </main>
 <aside class="side" aria-label="How VYDRIA works">
@@ -236,33 +260,65 @@ body:has(#how[open]){overflow:hidden}
 </aside>
 <div id="file-preview" class="file-preview" hidden><div class="preview-paper"><img src="/vydria-mark.svg" alt="VYDRIA mark"></div><div id="finish-action" hidden><a class="primary workspace" href="/app" target="_top">Open Drive</a></div></div>
 <section class="status"><h2 id="mode">Choose your files</h2><p id="detail">Select a file or a folder from your device.</p></section>
-<section class="tour" aria-label="Interactive guide to encrypted storage"><div class="tour-top"><span><i class="dot"></i>HOW IT WORKS · INTERACTIVE GUIDE</span></div><div class="tour-controls"><input aria-label="Tour playhead" id="timeline" class="rail" type="range" min="0" max="39" value="0" step="0.01"></div><div class="steps"><button data-time="0" class="active">01 SELECT</button><button data-time="5">02 ENCRYPT</button><button data-time="7.5">03 UPLOAD</button><button data-time="10">04 STORE</button><button data-time="20">05 PROOF</button><button data-time="25">06 OPEN</button></div></section>
-<div class="fallback" id="fallback" hidden><img src="/vydria-mark.svg" alt=""><a href="#how-it-works">See how encryption works ↓</a><span>Your files and their names are encrypted before upload.</span></div>
+<section class="tour" aria-label="Interactive guide to encrypted storage"><div class="tour-top"><span><i class="dot"></i>ENCRYPTED STORAGE · INTERACTIVE GUIDE</span></div><div class="tour-controls"><input aria-label="Tour playhead" id="timeline" class="rail" type="range" min="0" max="39" value="0" step="0.01"></div><div class="steps"><button data-time="0" class="active">01 SELECT</button><button data-time="5">02 ENCRYPT</button><button data-time="7.5">03 UPLOAD</button><button data-time="10">04 STORE</button><button data-time="20">05 PROOF</button><button data-time="25">06 OPEN</button></div></section>
+<div class="fallback" id="fallback" hidden><img src="/vydria-mark.svg" alt=""><a href="#how-it-works">Explore Pay to Unlock ↓</a><span>See how a 20 USDC sale would work.</span></div>
 </div>
 <section class="guide" id="how-it-works" aria-labelledby="guide-title">
   <div class="wrap">
     <span class="kicker">01 &nbsp; / &nbsp; How it works</span>
-    <h2 id="guide-title">What happens to your files?</h2>
-    <p class="lede">Your wallet identifies you. Your passphrase unlocks your files.</p>
+    <h2 id="guide-title">Pay to Unlock<span>.</span></h2>
+    <p class="lede">A paid link for your encrypted files. Here’s how a sale would work.</p>
     <ol class="journey">
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wallet" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div><span class="number">01</span><h3>Connect your wallet</h3><p>Choose your Solana wallet and sign a one-time message. Your private key stays in your wallet.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-lock lucide-file-lock-2" aria-hidden="true"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 17v-2a2 2 0 0 0-4 0v2"></path><rect width="8" height="5" x="3" y="17" rx="1"></rect></svg></div><span class="number">02</span><h3>Encrypt on your device</h3><p>Keep your vault passphrase safe. You’ll need it and your wallet to open your files on another device.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-upload lucide-upload-cloud" aria-hidden="true"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></svg></div><span class="number">03</span><h3>Store and share</h3><p>VYDRIA stores encrypted files off-chain. Share a single file by link or QR code. The link expires after 24 hours, or you can revoke it sooner.</p></li>
-      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-check-corner lucide-file-check-2" aria-hidden="true"><path d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="m14 20 2 2 4-4"></path></svg></div><span class="number">04</span><h3>Check every download</h3><p>Your browser checks the encrypted file against its original fingerprint before decrypting it. You can also record that fingerprint on Solana Mainnet for a network fee.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-lock lucide-file-lock-2" aria-hidden="true"><path d="M4 9.8V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M9 17v-2a2 2 0 0 0-4 0v2"></path><rect width="8" height="5" x="3" y="17" rx="1"></rect></svg></div><span class="number">01</span><h3>Upload your work</h3><p>Choose a file. Your browser encrypts it before it leaves your device.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link-2" aria-hidden="true"><path d="M9 17H7A5 5 0 0 1 7 7h2"></path><path d="M15 7h2a5 5 0 1 1 0 10h-2"></path><line x1="8" x2="16" y1="12" y2="12"></line></svg></div><span class="number">02</span><h3>Set a price</h3><p>Choose a price in USDC, a sales limit, an expiry date and a license. Restrict access to specific wallets or share your paid link publicly.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wallet" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg></div><span class="number">03</span><h3>Get paid on Solana</h3><p>The buyer opens your link and pays in USDC. VYDRIA checks the payment amount, recipient and transaction status on Solana Mainnet.</p></li>
+      <li><div class="step-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle></svg></div><span class="number">04</span><h3>Unlock the file</h3><p>Only after payment is verified would the buyer’s wallet receive access to the file key. Your vault passphrase stays private.</p></li>
     </ol>
+    <div class="sale">
+      <div>
+        <span class="kicker">Digital products</span>
+        <h3>What would you sell?</h3>
+        <p>Pick a product and adjust the price to see your share.</p>
+        <div class="products" role="group" aria-label="Choose an example product">
+          <button type="button" aria-pressed="true" data-product="Support agent"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot" aria-hidden="true"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>AI agents</button>
+          <button type="button" aria-pressed="false" data-product="Starter app"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-xml lucide-code-2" aria-hidden="true"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>Source code & apps</button>
+          <button type="button" aria-pressed="false" data-product="3D asset pack"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-box" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>3D models & graphics</button>
+          <button type="button" aria-pressed="false" data-product="Market report"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Research reports</button>
+          <button type="button" aria-pressed="false" data-product="Design template"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layout-template" aria-hidden="true"><rect width="18" height="7" x="3" y="3" rx="1"></rect><rect width="9" height="7" x="3" y="14" rx="1"></rect><rect width="5" height="7" x="16" y="14" rx="1"></rect></svg>Templates & professional tools</button>
+          <button type="button" aria-pressed="false" data-product="Trading indicator"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-candlestick lucide-candlestick-chart" aria-hidden="true"><path d="M9 5v4"></path><rect width="4" height="6" x="7" y="9" rx="1"></rect><path d="M9 15v2"></path><path d="M17 3v2"></path><rect width="4" height="8" x="15" y="5" rx="1"></rect><path d="M17 13v3"></path><path d="M3 3v16a2 2 0 0 0 2 2h16"></path></svg>Trading strategies & indicators</button>
+          <button type="button" aria-pressed="false" data-product="Video course"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-graduation-cap" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path><path d="M22 10v6"></path><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>Courses & exclusive content</button>
+          <button type="button" aria-pressed="false" data-product="Training dataset"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-database" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5V19A9 3 0 0 0 21 19V5"></path><path d="M3 12A9 3 0 0 0 21 12"></path></svg>Datasets & AI models</button>
+        </div>
+      </div>
+      <section class="receipt" aria-labelledby="example-title">
+        <div class="receipt-line"><span class="number">Example sale</span><span>Solana · USDC</span></div>
+        <h3 id="example-title">Support agent</h3>
+        <div class="receipt-line"><label for="price">Buyer pays</label><output id="total" for="price">20 USDC</output></div>
+        <input type="range" min="1" max="200" value="20" id="price" aria-valuetext="20 USDC">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="receipt-line"><span>VYDRIA fee · 5%</span><output id="fee" for="price">1 USDC</output></div>
+          <div class="receipt-line proceeds"><span>You receive · 95%</span><output id="net" for="price">19 USDC</output></div>
+        </div>
+        <div class="receipt-line unlock"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lock-keyhole-open lucide-unlock-keyhole" aria-hidden="true"><circle cx="12" cy="16" r="1"></circle><rect width="18" height="12" x="3" y="10" rx="2"></rect><path d="M7 10V7a5 5 0 0 1 9.33-2.5"></path></svg> Payment verified → File unlocked</div>
+        <p>Illustrative split before network fees and taxes. This calculator does not initiate a payment.</p>
+      </section>
+    </div>
   </div>
 </section>
 <section class="guide" id="roadmap" aria-labelledby="road-title">
   <div class="wrap">
     <div><span class="kicker">02 &nbsp; / &nbsp; Roadmap</span>
-      <h2 id="road-title">VYDRIA <br>roadmap.</h2>
-      <a class="technical" href="https://github.com/coki101/VYDRIA/blob/feat/vydria-solana-render-foundation/docs/SOLANA_MIGRATION.md" target="_blank" rel="noopener">How VYDRIA works <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
+      <h2 id="road-title">What’s <br>next<span>.</span></h2>
+      <p class="lede">The next update brings discovery, personal stores and staking to VYDRIA.</p>
+      <a class="technical" href="#how-it-works">Explore Pay to Unlock <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a>
     </div>
     <ol class="milestones">
-      <li><span class="number">Access</span><h3>Solana sign-in</h3><p>Verify wallet ownership with a one-time message. No spending permissions are required.</p></li>
-<li><span class="number">Privacy</span><h3>Encrypted drive</h3><p>Organize files into folders, search by name and download entire folders as ZIP archives.</p></li>
-<li><span class="number">Sharing</span><h3>Time-limited access</h3><p>Send a link or QR code for one file. Revoke the link without affecting the rest of your drive.</p></li>
-<li><span class="number">Verification</span><h3>Optional Mainnet proof</h3><p>Publish the encrypted file’s fingerprint in a Solana memo. The record is public and permanent. Your file stays off-chain.</p></li></ol>
+      <li><span class="number">Today</span><h3>Encrypted Drive</h3><p>Sign in with Solana, organize encrypted files and share them through revocable 24-hour links or QR codes.</p></li>
+      <li><span class="number">Planned feature</span><h3>Pay to Unlock</h3><p>Turn a file into a paid link. Secure delivery requires verified payment and a key that only the authorized buyer can unlock.</p></li>
+      <li><span class="number">Next update · 01</span><h3>Marketplace</h3><p>Discover digital products by category, compare prices and review license terms before buying.</p></li>
+      <li><span class="number">Next update · 02</span><h3>Personal stores</h3><p>Give your catalog a home with a creator profile, featured products and one storefront link to share.</p></li>
+      <li><span class="number">Next update · 03</span><h3>Staking</h3><p>Stake VYDRIA on Solana to access creator benefits. Eligibility, lock periods and benefits will be published before activation.</p></li>
+    </ol>
   </div>
 </section>
 <footer class="endbar"><span>VYDRIA</span><a href="#home">Back to top <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></footer>
@@ -282,6 +338,23 @@ document.getElementById('theme-toggle').onclick=()=>{
   if(parent!==window)parent.postMessage('toggle-theme',location.origin);
   else {const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';setLandingTheme(theme);try{localStorage.setItem('vydria-theme',theme);}catch{}}
 };
+const products = document.querySelectorAll('[data-product]');
+products.forEach(button => button.addEventListener('click', () => {
+  products.forEach(option => option.setAttribute('aria-pressed',String(option===button)));
+  document.getElementById('example-title').textContent=button.dataset.product;
+}));
+const price = document.getElementById('price');
+function updateSale(){
+  const cents = price.valueAsNumber * 100;
+  const fee = Math.round(cents * 5 / 100);
+  const usdc = amount => (amount/100).toLocaleString('en-US',{maximumFractionDigits:2})+' USDC';
+  price.setAttribute('aria-valuetext',usdc(cents));
+  document.getElementById('total').value=usdc(cents);
+  document.getElementById('fee').value=usdc(fee);
+  document.getElementById('net').value=usdc(cents-fee);
+}
+price.addEventListener('input',updateSale);
+updateSale();
 const navigation = document.querySelectorAll('.nav a[href^="#"]');
 function updateNavigation(){
   const active = [...navigation].reverse().find(link => document.querySelector(link.hash).getBoundingClientRect().top <= innerHeight * .42);
